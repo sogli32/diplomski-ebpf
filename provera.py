@@ -28,15 +28,15 @@ def on_event(cpu, data, size):
     comm = event.comm.decode("utf-8", "replace")
 
     if event.direction == DIR_OUT:
-        smer, od, ka = "IZLAZ", local, remote
+        dir, whom , to = "IZLAZ", local, remote
     else:
-        smer, od, ka = "ULAZ", remote, local
+        dir, whom  , to = "ULAZ", remote, local
 
-    print("%-6s %7d %-16s %-21s -> %s" % (smer, event.tgid, comm, od, ka))
+    print("%-6s %7d %-16s %-21s -> %s" % (dir, event.tgid, comm, whom, to))
 
 
 def on_lost(count):
-    print("Lost %d events: %d" % (count))
+    print("Lost %d events" % (count))
 
 def ipv_4(addr):
     return socket.inet_ntop(socket.AF_INET, struct.pack("I", addr))
