@@ -1,0 +1,23 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+out/
+rezultati/*.csv
+rezultati/*.json
+*.log
+
+*.dot
+out/*.svg
+out/*.png
+
+.DS_Store
+*~
+.directory
+
+*.swp
+*.swo
