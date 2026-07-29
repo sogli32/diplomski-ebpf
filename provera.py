@@ -30,6 +30,13 @@ def on_event(cpu, data, size):
         print("EXEC   %7d %-16s %s" % (event.tgid, comm, filename))
         return 
 
+    if event.type == EV_CLOSE:
+        local  = "%s:%d" % (ipv_4(event.laddr), event.lport)
+        remote = "%s:%d" % (ipv_4(event.raddr), event.rport)
+        status = "" if event.ret == 0 else "  NIJE USPOSTAVLJENA"
+        print("CLOSE  %7d %-16s %-21s -> %-21s %8.1fms tx=%-7d rx=%-7d%s" % (event.tgid, comm, local, remote,event.duration_ns / 1e6, event.bytes_sent, event.bytes_recv, status))
+        return
+
     local = "%s:%d" % (ipv_4(event.laddr), event.lport)
     remote = "%s:%d" % (ipv_4(event.raddr), event.rport)
 
