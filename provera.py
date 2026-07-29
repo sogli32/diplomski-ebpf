@@ -22,32 +22,34 @@ b.attach_kretprobe(event="inet_csk_accept",fn_name="trace_accept_return")
 print("Probes attached. Waiting for events...")
 
 def on_event(cpu, data, size):
-    event=b["events"].event(data)
+    event = b["events"].event(data)
     comm = event.comm.decode("utf-8", "replace")
 
     if event.type == EV_EXEC:
         filename = event.filename.decode("utf-8", "replace").rstrip("\x00")
         print("EXEC   %7d %-16s %s" % (event.tgid, comm, filename))
-        return 
-
-    if event.type == EV_CLOSE:
-        local  = "%s:%d" % (ipv_4(event.laddr), event.lport)
-        remote = "%s:%d" % (ipv_4(event.raddr), event.rport)
-        status = "" if event.ret == 0 else "  NIJE USPOSTAVLJENA"
-        print("CLOSE  %7d %-16s %-21s -> %-21s %8.1fms tx=%-7d rx=%-7d%s" % (event.tgid, comm, local, remote,event.duration_ns / 1e6, event.bytes_sent, event.bytes_recv, status))
         return
 
-    local = "%s:%d" % (ipv_4(event.laddr), event.lport)
+    # odavde nadalje svaki dogadjaj ima adrese i smer
+    local  = "%s:%d" % (ipv_4(event.laddr), event.lport)
     remote = "%s:%d" % (ipv_4(event.raddr), event.rport)
 
     if event.direction == DIR_OUT:
-        dir, whom , to = "IZLAZ", local, remote
+        whom, to = local, remote
     else:
-        dir, whom  , to = "ULAZ", remote, local
+        whom, to = remote, local
 
+    if event.type == EV_CLOSE:
+        status = "" if event.ret == 0 else "  NIJE USPOSTAVLJENA"
+        print("CLOSE  %7d %-16s %-21s -> %-21s %8.1fms tx=%-7d rx=%-7d%s" % (
+            event.tgid, comm, whom, to, event.duration_ns / 1e6,
+            event.bytes_sent, event.bytes_recv, status))
+        return
+
+    smer = "IZLAZ" if event.direction == DIR_OUT else "ULAZ"
     status = "" if event.ret == 0 else "  GRESKA %d" % event.ret
-    print("%-6s %7d %-16s %-21s -> %s %s" % (dir, event.tgid, comm, whom, to, status))
-
+    print("%-6s %7d %-16s %-21s -> %-21s%s" % (
+        smer, event.tgid, comm, whom, to, status))
 
 def on_lost(count):
     print("Lost %d events" % (count))

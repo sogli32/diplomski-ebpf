@@ -5,7 +5,6 @@
 
 #define DIR_OUT 0 
 #define DIR_IN  1
-
 #define EV_EXEC     1
 #define EV_CONNECT  2
 #define EV_ACCEPT   3
@@ -45,14 +44,6 @@ BPF_HASH(birth, struct sock *, u64);
 BPF_PERF_OUTPUT(events);
 BPF_HASH(active_connects,u64,struct sock*);
 
-
-int trace_connect_entry(struct pt_regs *ctx,struct sock *skp)
-{
-    u64 pid_tgid=bpf_get_current_pid_tgid();
-    active_connects.update(&pid_tgid,&skp);
-    return 0;
-}
-
 static __always_inline
 void fill_common(struct net_event *ev, u8 type)
 {
@@ -91,6 +82,34 @@ int submit_event(struct pt_regs *ctx,struct sock *skp,u8 type,u8 direction,s32 r
     return 0;
 }
 
+static __always_inline
+void apply_owner(struct net_event *ev, struct sock *sk)
+{
+    struct owner_t *own = sock_owner.lookup(&sk);
+    if (own == 0)
+        return;
+    ev->tgid = own->tgid;
+    ev->direction = own->direction;
+    bpf_probe_read_kernel(&ev->comm, sizeof(ev->comm), &own->comm);
+    sock_owner.delete(&sk);
+}
+
+static __always_inline
+void read_tcp_bytes(struct net_event *ev, struct sock *sk)
+{
+    struct tcp_sock *tp = (struct tcp_sock *)sk;
+    ev->bytes_recv = tp->bytes_received;
+    ev->bytes_sent = tp->bytes_acked;
+}
+
+
+int trace_connect_entry(struct pt_regs *ctx,struct sock *skp)
+{
+    u64 pid_tgid=bpf_get_current_pid_tgid();
+    active_connects.update(&pid_tgid,&skp);
+    return 0;
+}
+
 int trace_connect_return(struct pt_regs *ctx)
 {
     u64 pid_tgid=bpf_get_current_pid_tgid();
@@ -108,6 +127,15 @@ int trace_accept_return(struct pt_regs *ctx)
     if(newsk==NULL)
         return 0;
     return submit_event(ctx,newsk,EV_ACCEPT,DIR_IN,0);
+}
+
+TRACEPOINT_PROBE(sched, sched_process_exec)
+{
+    struct net_event ev = {};
+    fill_common(&ev, EV_EXEC);
+    TP_DATA_LOC_READ_CONST(&ev.filename, filename, sizeof(ev.filename));
+    events.perf_submit(args, &ev, sizeof(ev));
+    return 0;
 }
 
 TRACEPOINT_PROBE(sock, inet_sock_set_state)
@@ -141,18 +169,9 @@ TRACEPOINT_PROBE(sock, inet_sock_set_state)
     fill_common(&ev, EV_CLOSE);
     ev.duration_ns = duration;
 
-    struct owner_t *own = sock_owner.lookup(&sk);
-    if(own!=0)
-    {
-        ev.tgid=own->tgid;
-        ev.direction=own->direction;
-        bpf_probe_read_kernel(&ev.comm,sizeof(ev.comm),&own->comm);
-        sock_owner.delete(&sk);
-    }
+    apply_owner(&ev, sk);
+    read_tcp_bytes(&ev, sk);
 
-    struct tcp_sock *tp = (struct tcp_sock *)sk;
-    ev.bytes_recv = tp->bytes_received;
-    ev.bytes_sent = tp->bytes_acked;
     __builtin_memcpy(&ev.laddr, args->saddr, sizeof(ev.laddr));
     __builtin_memcpy(&ev.raddr, args->daddr, sizeof(ev.raddr));
     ev.lport = args->sport;
