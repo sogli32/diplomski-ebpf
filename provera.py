@@ -4,8 +4,8 @@ import socket
 import struct
 from bcc import BPF
 
-DIR_OUT=0
-DIR_IN=1
+DIR_OUT,DIR_IN = 0,1
+EV_EXEC, EV_CONNECT, EV_ACCEPT, EV_CLOSE, EV_SYSCALL = 1, 2, 3, 4, 5
 
 src=sys.argv[1] if len(sys.argv)>1 else "ebpf_collector.c"
 
@@ -23,16 +23,23 @@ print("Probes attached. Waiting for events...")
 
 def on_event(cpu, data, size):
     event=b["events"].event(data)
+    comm = event.comm.decode("utf-8", "replace")
+
+    if event.type == EV_EXEC:
+        filename = event.filename.decode("utf-8", "replace").rstrip("\x00")
+        print("EXEC   %7d %-16s %s" % (event.tgid, comm, filename))
+        return 
+
     local = "%s:%d" % (ipv_4(event.laddr), event.lport)
     remote = "%s:%d" % (ipv_4(event.raddr), event.rport)
-    comm = event.comm.decode("utf-8", "replace")
 
     if event.direction == DIR_OUT:
         dir, whom , to = "IZLAZ", local, remote
     else:
         dir, whom  , to = "ULAZ", remote, local
 
-    print("%-6s %7d %-16s %-21s -> %s" % (dir, event.tgid, comm, whom, to))
+    status = "" if event.ret == 0 else "  GRESKA %d" % event.ret
+    print("%-6s %7d %-16s %-21s -> %s %s" % (dir, event.tgid, comm, whom, to, status))
 
 
 def on_lost(count):

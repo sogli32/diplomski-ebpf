@@ -28,6 +28,7 @@ struct net_event
     u64 bytes_recv;
     u64 duration_ns;
     char comm[TASK_COMM_LEN];
+    char filename[128];
 };
 
 BPF_PERF_OUTPUT(events);
@@ -43,6 +44,18 @@ int trace_connect_entry(struct pt_regs *ctx,struct sock *skp)
 }
 
 static __always_inline
+void fill_common(struct net_event *ev, u8 type)
+{
+    u64 pid_tgid = bpf_get_current_pid_tgid();
+    ev->ts_ns = bpf_ktime_get_ns();
+    ev->tgid  = pid_tgid >> 32;
+    ev->pid   = (u32) pid_tgid;
+    ev->uid   = (u32) bpf_get_current_uid_gid();
+    ev->type  = type;
+    bpf_get_current_comm(&ev->comm, sizeof(ev->comm));
+}
+
+static __always_inline
 int submit_event(struct pt_regs *ctx,struct sock *skp,u8 type,u8 direction,s32 ret)
 {
     u16 family=0;
@@ -50,13 +63,8 @@ int submit_event(struct pt_regs *ctx,struct sock *skp,u8 type,u8 direction,s32 r
     if(family!=AF_INET)
         return 0;
     struct net_event ev={};
-    ev.type = type;
+    fill_common(&ev,type);
     ev.ret  = ret;
-    u64 pid_tgid=bpf_get_current_pid_tgid();
-    ev.ts_ns=bpf_ktime_get_ns();
-    ev.tgid=pid_tgid>>32;
-    ev.pid=(u32)pid_tgid;
-    ev.uid=(u32)bpf_get_current_uid_gid();
     ev.direction = direction;
     bpf_probe_read_kernel(&ev.laddr,sizeof(ev.laddr),&skp->__sk_common.skc_rcv_saddr);
     bpf_probe_read_kernel(&ev.raddr,sizeof(ev.raddr),&skp->__sk_common.skc_daddr);
@@ -64,7 +72,6 @@ int submit_event(struct pt_regs *ctx,struct sock *skp,u8 type,u8 direction,s32 r
     u16 rport=0;
     bpf_probe_read_kernel(&rport,sizeof(rport),&skp->__sk_common.skc_dport);
     ev.rport=ntohs(rport);
-    bpf_get_current_comm(&ev.comm,sizeof(ev.comm));
     events.perf_submit(ctx,&ev,sizeof(ev));
     return 0;
 }
@@ -79,10 +86,20 @@ int trace_connect_return(struct pt_regs *ctx)
     s32 ret = PT_REGS_RC(ctx);
     return submit_event(ctx,*skpp,EV_CONNECT,DIR_OUT,ret);
 }
+
 int trace_accept_return(struct pt_regs *ctx)
 {
     struct sock *newsk=(struct sock *) PT_REGS_RC(ctx);
     if(newsk==NULL)
         return 0;
     return submit_event(ctx,newsk,EV_ACCEPT,DIR_IN,0);
+}
+
+TRACEPOINT_PROBE(sched, sched_process_exec)
+{
+    struct net_event ev = {};
+    fill_common(&ev, EV_EXEC);
+    TP_DATA_LOC_READ_CONST(&ev.filename, filename, sizeof(ev.filename));
+    events.perf_submit(args, &ev, sizeof(ev));
+    return 0;
 }
