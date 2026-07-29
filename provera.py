@@ -7,7 +7,7 @@ from bcc import BPF
 DIR_OUT=0
 DIR_IN=1
 
-src=sys.argv[1] if len(sys.argv)>1 else "ebpf-skript.c"
+src=sys.argv[1] if len(sys.argv)>1 else "ebpf_collector.c"
 
 if(os.getuid()!=0):
     print("This script must be run as root.")
