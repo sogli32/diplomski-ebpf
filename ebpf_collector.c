@@ -38,11 +38,55 @@ struct owner_t
     char comm[TASK_COMM_LEN];
 };
 
+struct traffic_key
+{
+    u32 tgid;
+    u32 raddr;
+    u16 rport;
+};
+
 BPF_HASH(sock_owner,struct sock *, struct owner_t);
 BPF_HASH(birth, struct sock *, u64);
-
 BPF_PERF_OUTPUT(events);
-BPF_HASH(active_connects,u64,struct sock*);
+BPF_HASH(active_connects,u64,struct sock*); 
+BPF_HASH(send_bytes, struct traffic_key); 
+BPF_HASH(recv_bytes, struct traffic_key); 
+
+
+static __always_inline
+int fill_traffic_key(struct traffic_key *key, struct sock *skp)
+{
+    u16 family=0;
+    bpf_probe_read_kernel(&family,sizeof(family),&skp->__sk_common.skc_family);
+    if(family!=AF_INET)
+        return -1;
+    key->tgid = bpf_get_current_pid_tgid() >> 32;
+    bpf_probe_read_kernel(&key->raddr,sizeof(key->raddr),&skp->__sk_common.skc_daddr);
+    u16 rport=0;
+    bpf_probe_read_kernel(&rport,sizeof(rport),&skp->__sk_common.skc_dport);
+    key->rport=ntohs(rport);
+    return 0;
+}
+
+int kprobe__tcp_sendmsg(struct pt_regs *ctx, struct sock *skp, struct msghdr *msg, size_t size)
+{
+    struct traffic_key key = {};
+    if (fill_traffic_key(&key, skp) < 0)
+        return 0;
+    send_bytes.increment(key, size);
+    return 0;
+}
+
+int kprobe__tcp_cleanup_rbuf(struct pt_regs *ctx, struct sock *skp, int copied)
+{
+    if(copied <= 0)
+        return 0;
+    struct traffic_key key = {};
+    if (fill_traffic_key(&key, skp) < 0)
+        return 0;
+    recv_bytes.increment(key, copied);
+    return 0;
+}
 
 static __always_inline
 void fill_common(struct net_event *ev, u8 type)

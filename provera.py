@@ -2,6 +2,7 @@ import os
 import sys
 import socket
 import struct
+import time
 from bcc import BPF
 
 DIR_OUT,DIR_IN = 0,1
@@ -59,8 +60,21 @@ def ipv_4(addr):
 
 
 b["events"].open_perf_buffer(on_event, lost_cb=on_lost)
+last_report=time.time()
+REPORT_INTERVAL=5
 
 while True:
     b.perf_buffer_poll()
+
+    now=time.time()
+    if now - last_report>=REPORT_INTERVAL:
+        last_report=now
+        for k,v in b["send_bytes"].items():
+            print("WINDOW TGID %d SENT %d bytes to %s:%d" % (k.tgid, v.value, ipv_4(k.raddr), k.rport))
+        for k,v in b["recv_bytes"].items():
+            print("WINDOW TGID %d RECEIVED %d bytes from %s:%d" % (k.tgid, v.value, ipv_4(k.raddr), k.rport))
+        b["send_bytes"].clear()
+        b["recv_bytes"].clear() 
+        last_report=now
 
 
