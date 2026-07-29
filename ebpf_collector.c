@@ -227,3 +227,13 @@ TRACEPOINT_PROBE(sock, inet_sock_set_state)
     events.perf_submit(args, &ev, sizeof(ev));
     return 0;
 }
+/*demo system call probe za potpun collector, 
+moguce promeniti u daljoj implementaicji  za drugi poziv*/
+TRACEPOINT_PROBE(syscalls, sys_enter_openat)
+{
+    struct net_event ev = {};
+    fill_common(&ev, EV_SYSCALL);
+    bpf_probe_read_user_str(&ev.filename, sizeof(ev.filename),(void *)args->filename);
+    events.perf_submit(args, &ev, sizeof(ev));
+    return 0;
+}

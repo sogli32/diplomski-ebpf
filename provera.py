@@ -52,6 +52,11 @@ def on_event(cpu, data, size):
     print("%-6s %7d %-16s %-21s -> %-21s%s" % (
         smer, event.tgid, comm, whom, to, status))
 
+    if event.type == EV_SYSCALL: # samo za openat
+        filename = event.filename.decode("utf-8", "replace").rstrip("\x00")
+        print("OPEN   %7d %-16s %s" % (event.tgid, comm, filename))
+    return
+
 def on_lost(count):
     print("Lost %d events" % (count))
 
