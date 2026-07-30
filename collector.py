@@ -35,6 +35,9 @@ class Collector:
         self._bpf.attach_kretprobe(event="inet_csk_accept",fn_name="trace_accept_return")
         self._bpf["events"].open_perf_buffer(lambda cpu,data,size: self._handle_raw(data,on_event),lost_cb=on_lost)
 
+    def poll(self, timeout_ms: int = 200) -> None:
+        self._bpf.perf_buffer_poll(timeout=timeout_ms)
+        
     def _handle_raw(self,data,on_event)->None:
         raw=self._bpf["events"].event(data)
         on_event(Event(
@@ -56,7 +59,7 @@ class Collector:
             ret=raw.ret,
             filename=raw.filename.decode("utf-8", "replace").rstrip("\x00")
         ))
-        
+
     def read_traffic_window(self)->list:
         now = time.time()
         merged = {}
