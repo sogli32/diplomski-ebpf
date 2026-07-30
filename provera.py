@@ -47,7 +47,7 @@ def on_event(cpu, data, size):
             event.bytes_sent, event.bytes_recv, status))
         return
 
-    smer = "IZLAZ" if event.direction == DIR_OUT else "ULAZ"
+    smer = "OUT" if event.direction == DIR_OUT else "IN"
     status = "" if event.ret == 0 else "  GRESKA %d" % event.ret
     print("%-6s %7d %-16s %-21s -> %-21s%s" % (
         smer, event.tgid, comm, whom, to, status))
