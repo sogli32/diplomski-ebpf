@@ -1,0 +1,207 @@
+import threading
+import time
+from dataclasses import dataclass, field, replace
+from typing import  Deque, Dict, Set, List
+from collections import Counter,deque
+from events import DIR_OUT,EV_EXEC,EV_CONNECT,EV_ACCEPT, EV_CLOSE,EV_NAMES
+
+@dataclass(frozen=True)
+class Endpoint:
+    ip:str
+    port:int
+
+    @property
+    def label(self)->str:
+        return f"{self.ip}:{self.port}"
+
+@dataclass(frozen=True)
+class ObservationWindow:
+    start:float
+    end:float
+    event_counts:Dict[str,int]
+    bytes_sent:int
+    bytes_recv:int
+    new_peers:int
+
+    @property
+    def duration_s(self)->float:
+        return self.end - self.start
+
+    @property
+    def total_events(self)->int:
+        return sum(self.event_counts.values())
+
+@dataclass
+class ProcessInstance:
+    tgid:int
+    start_ts:float
+    started_exact:bool
+    comm:str=""
+    filename:str=""
+    uid:int=0
+    last_seen:float=0.0
+    event_counts: Counter=field(default_factory=Counter)
+    peers: Set[str]=field(default_factory=set)
+    window_history: Deque[ObservationWindow]=field(default_factory=lambda: deque(maxlen=12))
+
+    _win_event_counts: Counter=field(default_factory=Counter)
+    _win_bytes_sent:int=0
+    _win_bytes_recv:int=0
+    _win_new_peers: int=0
+
+    @property
+    def identity(self)->tuple:
+        return(self.tgid,self.start_ts)
+
+    @property
+    def label(self)->str:
+        return f"{self.comm}/{self.tgid}"
+    
+@dataclass
+class CommunicationEdge:
+    tgid:int
+    comm:str
+    direction:int
+    peer_ip:str
+    port:int
+    count:int=0
+    bytes_sent:int=0
+    bytes_recv:int=0
+    total_duration_ns:int=0
+    closed_count:int=0
+    first_seen:float=0.0
+    last_seen:float=0.0
+
+    @property
+    def process_label(self)->str:
+        return f"{self.comm}/{self.tgid}"
+
+    @property
+    def peer_label(self)->str:
+        return f"{self.peer_ip}:{self.port}"
+    
+    @property
+    def avg_duration_s(self)->float:
+        if self.closed_count==0:
+            return 0.0
+        return (self.total_duration_ns/self.closed_count)/1e9
+@dataclass
+class Snapshot:
+    total_events: int
+    processes: List[ProcessInstance]
+    edges: List[CommunicationEdge]
+
+class CommunicationModel:
+    def __init__(self) -> None:
+        self.processes: Dict[tuple, ProcessInstance]={}
+        self.edges: Dict[tuple, CommunicationEdge]={}
+        self._tgid_to_identity: Dict[int, tuple]={}
+        self.total_events=0
+        self._lock=threading.Lock()
+        self._window_start=time.time()
+
+    def add_event(self, ev) -> None:
+        with self._lock:
+            self.total_events += 1
+            proc = self._resolve_process(ev)
+            proc.last_seen = ev.wall_ts
+            proc.event_counts[EV_NAMES.get(ev.type, "?")] += 1
+            proc._win_event_counts[EV_NAMES.get(ev.type, "?")] += 1
+
+            if ev.is_network_event:
+                self._update_edge(ev, proc)
+    def _resolve_process(self,ev)->ProcessInstance:
+        if ev.type==EV_EXEC:
+            identity=(ev.tgid,ev.wall_ts)
+            proc=ProcessInstance(
+                tgid=ev.tgid,
+                start_ts=ev.wall_ts,
+                started_exact=True,
+                comm=ev.comm,
+                filename=ev.filename,
+                uid=ev.uid,
+            )
+            self.processes[identity]=proc
+            self._tgid_to_identity[ev.tgid]=identity
+            return proc
+        identity=self._tgid_to_identity.get(ev.tgid)
+        if identity is not None:
+            return self.processes[identity]
+        identity=(ev.tgid,ev.wall_ts)
+        proc=ProcessInstance(tgid=ev.tgid,start_ts=ev.wall_ts,started_exact=False,comm=ev.comm,uid=ev.uid)
+        self.processes[identity]=proc
+        self._tgid_to_identity[ev.tgid]=identity
+        return proc
+
+    def _update_edge(self,ev,proc)->None:
+        key=(proc.identity,ev.direction,ev.peer_ip,ev.service_port)
+        edge=self.edges.get(key)
+        if edge is None:
+            edge=CommunicationEdge(
+                tgid=proc.tgid,
+                comm=proc.comm,
+                direction=ev.direction,
+                peer_ip=ev.peer_ip,
+                port=ev.service_port,
+                first_seen=ev.wall_ts,
+            )
+            self.edges[key]=edge
+        edge.last_seen=ev.wall_ts
+
+        is_new_peer=ev.peer_ip not in proc.peers
+        proc.peers.add(ev.peer_ip)
+
+        if ev.type in (EV_CONNECT,EV_ACCEPT):
+            edge.count+=1
+            if is_new_peer:
+                proc._win_new_peers+=1
+        elif ev.type==EV_CLOSE:
+            edge.closed_count+=1
+            edge.total_duration_ns+=ev.duration_ns
+            edge.bytes_sent+=ev.bytes_sent
+            edge.bytes_recv+=ev.bytes_recv
+            
+    def add_traffic_sample(self, sample) -> None:
+        with self._lock:
+            identity = self._tgid_to_identity.get(sample.tgid)
+            if identity is None:
+                return
+            proc = self.processes[identity]
+            proc._win_bytes_sent += sample.bytes_sent
+            proc._win_bytes_recv += sample.bytes_recv
+
+    def close_window(self, now: float = None) -> None:
+        now = now if now is not None else time.time()
+        with self._lock:
+            start = self._window_start
+            for proc in self.processes.values():
+                if (not proc._win_event_counts and proc._win_bytes_sent == 0
+                        and proc._win_bytes_recv == 0 and proc._win_new_peers == 0):
+                    continue  
+
+                window = ObservationWindow(
+                    start=start, end=now,
+                    event_counts=dict(proc._win_event_counts),
+                    bytes_sent=proc._win_bytes_sent,
+                    bytes_recv=proc._win_bytes_recv,
+                    new_peers=proc._win_new_peers,
+                )
+                proc.window_history.append(window)
+                proc._win_event_counts = Counter()
+                proc._win_bytes_sent = 0
+                proc._win_bytes_recv = 0
+                proc._win_new_peers = 0
+
+            self._window_start = now
+
+    def snapshot(self):
+        with self._lock:
+            return Snapshot(
+                total_events=self.total_events,
+                processes=[replace(p, peers=set(p.peers),
+                                   event_counts=Counter(p.event_counts),
+                                   window_history=deque(p.window_history,
+                                                        maxlen=p.window_history.maxlen))
+                          for p in self.processes.values()],
+                edges=[replace(e) for e in self.edges.values()],
+            )
