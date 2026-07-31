@@ -59,7 +59,6 @@ class ProcessInstance:
     
 @dataclass
 class CommunicationEdge:
-    tgid:int
     comm:str
     direction:int
     peer_ip:str
@@ -71,10 +70,7 @@ class CommunicationEdge:
     closed_count:int=0
     first_seen:float=0.0
     last_seen:float=0.0
-
-    @property
-    def process_label(self)->str:
-        return f"{self.comm}/{self.tgid}"
+    pids_seen: Set[int]=field(default_factory=set)
 
     @property
     def peer_label(self)->str:
@@ -134,11 +130,10 @@ class CommunicationModel:
         return proc
 
     def _update_edge(self,ev,proc)->None:
-        key=(proc.identity,ev.direction,ev.peer_ip,ev.service_port)
+        key=(proc.comm,ev.direction,ev.peer_ip,ev.service_port)
         edge=self.edges.get(key)
         if edge is None:
             edge=CommunicationEdge(
-                tgid=proc.tgid,
                 comm=proc.comm,
                 direction=ev.direction,
                 peer_ip=ev.peer_ip,
@@ -147,6 +142,7 @@ class CommunicationModel:
             )
             self.edges[key]=edge
         edge.last_seen=ev.wall_ts
+        edge.pids_seen.add(proc.tgid)
 
         is_new_peer=ev.peer_ip not in proc.peers
         proc.peers.add(ev.peer_ip)
@@ -203,5 +199,5 @@ class CommunicationModel:
                                    window_history=deque(p.window_history,
                                                         maxlen=p.window_history.maxlen))
                           for p in self.processes.values()],
-                edges=[replace(e) for e in self.edges.values()],
+                edges=[replace(e,pids_seen=set(e.pids_seen)) for e in self.edges.values()],
             )

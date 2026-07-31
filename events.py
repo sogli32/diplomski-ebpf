@@ -49,7 +49,6 @@ class Event:
         return self.raddr 
     @property
     def service_port(self)->int:
-
         if not self.is_network_event:
             return 0
         return self.rport if self.direction==DIR_OUT else self.lport
