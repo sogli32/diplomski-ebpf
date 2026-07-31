@@ -2,6 +2,7 @@ import sys
 import time
 from collector import Collector
 from model import CommunicationModel
+from server import AgentServer
 
 PERF_POLL_TIMEOUT_MS=200
 WINDOW_INTERVAL_S=5.0
@@ -15,6 +16,7 @@ def print_summary(model:CommunicationModel)->None:
 def main() ->int:
     model=CommunicationModel()
     collector=Collector()
+    server=AgentServer(model,port=9500,lost_getter=lambda:lost_total)
     lost_total=0
 
     def on_lost(count:int)->None:
@@ -29,7 +31,7 @@ def main() ->int:
         print(f"error: {exc}\n run with sudo", file=sys.stderr)
         return 1
     print(f"agent ran, window is {WINDOW_INTERVAL_S}s ", file=sys.stderr)
-
+    server.start()
     next_window=time.monotonic()+WINDOW_INTERVAL_S
     try:
         while True:
@@ -44,6 +46,8 @@ def main() ->int:
     except KeyboardInterrupt:
         print_summary(model)
         print(f"\n stopped. Lost events: {lost_total}",file=sys.stderr)
+    finally:
+        server.stop()
     return 0
 
 if __name__=="__main__":
