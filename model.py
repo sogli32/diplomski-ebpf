@@ -5,6 +5,8 @@ from typing import  Deque, Dict, Set, List
 from collections import Counter,deque
 from events import DIR_OUT,EV_EXEC,EV_CONNECT,EV_ACCEPT, EV_CLOSE,EV_NAMES
 
+PROCESS_TTL_S=60.0
+
 @dataclass(frozen=True)
 class Endpoint:
     ip:str
@@ -41,7 +43,8 @@ class ProcessInstance:
     uid:int=0
     last_seen:float=0.0
     event_counts: Counter=field(default_factory=Counter)
-    peers: Set[str]=field(default_factory=set)
+    peers: Set[Endpoint]=field(default_factory=set)
+    listen_ports: Set[int]=field(default_factory=set)
     window_history: Deque[ObservationWindow]=field(default_factory=lambda: deque(maxlen=12))
 
     _win_event_counts: Counter=field(default_factory=Counter)
@@ -55,11 +58,16 @@ class ProcessInstance:
 
     @property
     def label(self)->str:
+        return self.node_id
+    @property
+    def node_id(self)->str:
+        if self.listen_ports:
+            return f"{self.comm}:{min(self.listen_ports)}"
         return f"{self.comm}/{self.tgid}"
     
 @dataclass
 class CommunicationEdge:
-    comm:str
+    node:str
     direction:int
     peer_ip:str
     port:int
@@ -84,11 +92,13 @@ class CommunicationEdge:
 @dataclass
 class Snapshot:
     total_events: int
+    processes_seen:int
     processes: List[ProcessInstance]
     edges: List[CommunicationEdge]
 
 class CommunicationModel:
     def __init__(self) -> None:
+        self.processes_seen=0
         self.processes: Dict[tuple, ProcessInstance]={}
         self.edges: Dict[tuple, CommunicationEdge]={}
         self._tgid_to_identity: Dict[int, tuple]={}
@@ -119,6 +129,7 @@ class CommunicationModel:
             )
             self.processes[identity]=proc
             self._tgid_to_identity[ev.tgid]=identity
+            self.processes_seen+=1
             return proc
         identity=self._tgid_to_identity.get(ev.tgid)
         if identity is not None:
@@ -127,14 +138,17 @@ class CommunicationModel:
         proc=ProcessInstance(tgid=ev.tgid,start_ts=ev.wall_ts,started_exact=False,comm=ev.comm,uid=ev.uid)
         self.processes[identity]=proc
         self._tgid_to_identity[ev.tgid]=identity
+        self.processes_seen+=1
         return proc
 
     def _update_edge(self,ev,proc)->None:
-        key=(proc.comm,ev.direction,ev.peer_ip,ev.service_port)
+        if ev.type==EV_ACCEPT:
+            proc.listen_ports.add(ev.lport)
+        key=(proc.node_id,ev.direction,ev.peer_ip,ev.service_port)
         edge=self.edges.get(key)
         if edge is None:
             edge=CommunicationEdge(
-                comm=proc.comm,
+                node=proc.node_id,
                 direction=ev.direction,
                 peer_ip=ev.peer_ip,
                 port=ev.service_port,
@@ -143,14 +157,13 @@ class CommunicationModel:
             self.edges[key]=edge
         edge.last_seen=ev.wall_ts
         edge.pids_seen.add(proc.tgid)
-
-        is_new_peer=ev.peer_ip not in proc.peers
-        proc.peers.add(ev.peer_ip)
-
         if ev.type in (EV_CONNECT,EV_ACCEPT):
             edge.count+=1
-            if is_new_peer:
-                proc._win_new_peers+=1
+            if ev.type==EV_CONNECT and ev.direction==DIR_OUT:
+                peer=Endpoint(ev.peer_ip,ev.rport)
+                if peer not in proc.peers:
+                    proc.peers.add(peer)
+                    proc._win_new_peers+=1
         elif ev.type==EV_CLOSE:
             edge.closed_count+=1
             edge.total_duration_ns+=ev.duration_ns
@@ -171,10 +184,9 @@ class CommunicationModel:
         with self._lock:
             start = self._window_start
             for proc in self.processes.values():
-                if (not proc._win_event_counts and proc._win_bytes_sent == 0
-                        and proc._win_bytes_recv == 0 and proc._win_new_peers == 0):
-                    continue  
-
+                active=(proc._win_event_counts or proc._win_bytes_sent or proc._win_bytes_recv or proc._win_new_peers)
+                if not active and not proc.window_history:
+                    continue 
                 window = ObservationWindow(
                     start=start, end=now,
                     event_counts=dict(proc._win_event_counts),
@@ -187,17 +199,22 @@ class CommunicationModel:
                 proc._win_bytes_sent = 0
                 proc._win_bytes_recv = 0
                 proc._win_new_peers = 0
-
+            stale=[ident for ident,p in self.processes.items()
+                if not p.listen_ports and now-p.last_seen>PROCESS_TTL_S]
+            for ident in stale:
+                proc=self.processes.pop(ident)
+                if self._tgid_to_identity.get(proc.tgid)==ident:
+                    del self._tgid_to_identity[proc.tgid]
             self._window_start = now
 
     def snapshot(self):
         with self._lock:
             return Snapshot(
                 total_events=self.total_events,
-                processes=[replace(p, peers=set(p.peers),
-                                   event_counts=Counter(p.event_counts),
-                                   window_history=deque(p.window_history,
-                                                        maxlen=p.window_history.maxlen))
-                          for p in self.processes.values()],
+                processes_seen=self.processes_seen,
+                processes=[replace(p,peers=set(p.peers),listen_ports=set(p.listen_ports),
+                   event_counts=Counter(p.event_counts),
+                   window_history=deque(p.window_history,maxlen=p.window_history.maxlen))
+                    for p in self.processes.values()],
                 edges=[replace(e,pids_seen=set(e.pids_seen)) for e in self.edges.values()],
             )
