@@ -1,0 +1,35 @@
+import argparse
+import sys
+import time
+import requests
+
+BACKEND_URL="http://127.0.0.1:9600/work"
+
+def parse_args():
+    p=argparse.ArgumentParser(description="Load generator, scenario 9.1")
+    p.add_argument("--rate",type=float,default=2.0,help="zahteva u sekndui (default 2)")
+    p.add_argument("--duration",type=float,default=60.0,help="trajanje u sekundama (default 60)")
+    return p.parse_args()
+def main():
+    args=parse_args()
+    interval=1.0 / args.rate
+    end_time=time.monotonic()+args.duration
+    sent,ok,failed=0,0,0
+    print(f"salje ka {BACKEND_URL}, stopa={args.rate}/s,trajanje {args.duration}s",file=sys.stderr)
+
+    while time.monotonic()<end_time:
+        t0=time.monotonic()
+        sent+=1
+        try:
+            r=requests.get(BACKEND_URL,timeout=5)
+            ok+=1 if r.status_code==200 else 0
+        except requests.RequestException as exc:
+            failed+=1
+            print(f"greska: {exc}",file=sys.stderr)
+
+        elapsed=time.monotonic()-t0
+        time.sleep(max(0,interval-elapsed))
+    print(f"gotovo: poslato={sent} ok={ok} neuspesno={failed}",file=sys.stderr)
+
+if __name__=="__main__":
+    main()
