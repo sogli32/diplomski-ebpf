@@ -1,0 +1,97 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "type": "stat", "id": 1, "title": "Praceni procesi",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" },
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } } },
+      "options": { "colorMode": "value", "graphMode": "area", "textMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "ebpf_processes" }]
+    },
+    {
+      "type": "stat", "id": 2, "title": "Grane u modelu",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" },
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } } },
+      "options": { "colorMode": "value", "graphMode": "area", "textMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "ebpf_edges" }]
+    },
+    {
+      "type": "stat", "id": 3, "title": "Dogadjaja u minutu",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "decimals": 1,
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } } },
+      "options": { "colorMode": "value", "graphMode": "area", "textMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "sum(rate(ebpf_events_total[1m])) * 60" }]
+    },
+    {
+      "type": "stat", "id": 4, "title": "Izgubljeni dogadjaji",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" },
+        "thresholds": { "mode": "absolute", "steps": [
+          { "color": "green", "value": null }, { "color": "red", "value": 1 }] } } },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "ebpf_events_lost_total" }]
+    },
+    {
+      "type": "timeseries", "id": 5, "title": "Intenzitet po procesu (poslednji prozor)",
+      "description": "Broj dogadjaja u poslednjem zatvorenom vremenskom prozoru, po procesu.",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" },
+        "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" } } },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "ebpf_process_window_events", "legendFormat": "{{comm}}/{{tgid}}" }]
+    },
+    {
+      "type": "timeseries", "id": 6, "title": "Razlicitih odredista po procesu",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" },
+        "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 0, "showPoints": "auto" } } },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull"] },
+        "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "ebpf_process_peers", "legendFormat": "{{comm}}/{{tgid}}" }]
+    },
+    {
+      "type": "table", "id": 7, "title": "Grane modela komunikacije (top 25 po broju konekcija)",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 13 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "align": "auto", "filterable": true } } },
+      "options": { "showHeader": true, "sortBy": [{ "desc": true, "displayName": "Value" }] },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "topk(25, ebpf_edge_connections_total)", "format": "table", "instant": true }],
+      "transformations": [{ "id": "organize", "options": {
+        "excludeByName": { "Time": true, "job": true, "instance": true, "instanca": true, "okruzenje": true, "__name__": true },
+        "renameByName": { "comm": "Proces", "direction": "Smer", "peer": "Odrediste", "port": "Port", "Value": "Konekcija" }
+      } }]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["ebpf", "diplomski"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "title": "eBPF agent - komunikacija",
+  "uid": "ebpf-agent",
+  "version": 1
+}
