@@ -9,6 +9,8 @@ def parse_args():
     p=argparse.ArgumentParser(description="Load generator, scenario 9.1")
     p.add_argument("--rate",type=float,default=2.0,help="zahteva u sekndui (default 2)")
     p.add_argument("--duration",type=float,default=60.0,help="trajanje u sekundama (default 60)")
+    p.add_argument("--scenario",choices=["baseline","new-peer"], default="baseline",help="baseline=9.1 (normalan rad), new-peer=9.2 ")
+    p.add_argument("--warmup",type=float, default=30.0,help="koliko sekundi pre prebacivanje na novo odrediste")
     return p.parse_args()
 def main():
     args=parse_args()
@@ -16,12 +18,16 @@ def main():
     end_time=time.monotonic()+args.duration
     sent,ok,failed=0,0,0
     print(f"salje ka {BACKEND_URL}, stopa={args.rate}/s,trajanje {args.duration}s",file=sys.stderr)
-
+    start_time=time.monotonic()
     while time.monotonic()<end_time:
         t0=time.monotonic()
         sent+=1
         try:
-            r=requests.get(BACKEND_URL,timeout=5)
+            if args.scenario=="new-peer" and (time.monotonic() - start_time)>=args.warmup:
+                url=BACKEND_URL+"?target=alt"
+            else:
+                url=BACKEND_URL
+            r=requests.get(url,timeout=5)
             ok+=1 if r.status_code==200 else 0
         except requests.RequestException as exc:
             failed+=1
