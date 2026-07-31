@@ -58,7 +58,7 @@
       "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["max"] },
         "tooltip": { "mode": "multi", "sort": "desc" } },
       "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
-        "expr": "ebpf_process_window_events", "legendFormat": "{{comm}}/{{tgid}}" }]
+        "expr": "ebpf_process_window_events", "legendFormat": "{{node}}" }]
     },
     {
       "type": "timeseries", "id": 6, "title": "Razlicitih odredista po procesu",
@@ -69,7 +69,7 @@
       "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull"] },
         "tooltip": { "mode": "multi", "sort": "desc" } },
       "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
-        "expr": "ebpf_process_peers", "legendFormat": "{{comm}}/{{tgid}}" }]
+        "expr": "ebpf_process_peers", "legendFormat": "{{node}}"}]
     },
     {
       "type": "table", "id": 7, "title": "Grane modela komunikacije (top 25 po broju konekcija)",
@@ -81,7 +81,7 @@
         "expr": "topk(25, ebpf_edge_connections_total)", "format": "table", "instant": true }],
       "transformations": [{ "id": "organize", "options": {
         "excludeByName": { "Time": true, "job": true, "instance": true, "instanca": true, "okruzenje": true, "__name__": true },
-        "renameByName": { "comm": "Proces", "direction": "Smer", "peer": "Odrediste", "port": "Port", "Value": "Konekcija" }
+        "renameByName": { "node": "Komponenta", "direction": "Smer", "peer": "Odrediste", "port": "Port", "Value": "Konekcija" }
       } }]
     }
   ],
