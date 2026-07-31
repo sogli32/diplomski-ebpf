@@ -33,7 +33,7 @@ class Collector:
         self._bpf.attach_kprobe(event="tcp_v4_connect",fn_name="trace_connect_entry")
         self._bpf.attach_kretprobe(event="tcp_v4_connect",fn_name="trace_connect_return")
         self._bpf.attach_kretprobe(event="inet_csk_accept",fn_name="trace_accept_return")
-        self._bpf["events"].open_perf_buffer(lambda cpu,data,size: self._handle_raw(data,on_event),lost_cb=on_lost)
+        self._bpf["events"].open_perf_buffer(lambda cpu,data,size: self._handle_raw(data,on_event),lost_cb=on_lost, page_cnt=64)
 
     def poll(self, timeout_ms: int = 200) -> None:
         self._bpf.perf_buffer_poll(timeout=timeout_ms)
