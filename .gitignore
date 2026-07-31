@@ -21,3 +21,5 @@ out/*.png
 
 *.swp
 *.swo
+
+*.jsonl
