@@ -7,6 +7,7 @@ from events import DIR_OUT,EV_EXEC,EV_CONNECT,EV_ACCEPT, EV_CLOSE,EV_NAMES
 
 PROCESS_TTL_S=60.0
 EDG_TTL_S=300.0
+RECENT_EVENT=200
 
 @dataclass(frozen=True)
 class Endpoint:
@@ -108,6 +109,7 @@ class CommunicationModel:
         self.total_events=0
         self._lock=threading.Lock()
         self._window_start=time.time()
+        self.recent: Deque[float]=deque(maxlen=RECENT_EVENT)
 
     def add_event(self, ev) -> None:
         with self._lock:
@@ -116,9 +118,9 @@ class CommunicationModel:
             proc.last_seen = ev.wall_ts
             proc.event_counts[EV_NAMES.get(ev.type, "?")] += 1
             proc._win_event_counts[EV_NAMES.get(ev.type, "?")] += 1
-
             if ev.is_network_event:
                 self._update_edge(ev, proc)
+            self.recent.appendleft(self._format(ev,proc))
     def _resolve_process(self,ev)->ProcessInstance:
         if ev.type==EV_EXEC:
             identity=(ev.tgid,ev.wall_ts)
@@ -228,3 +230,18 @@ class CommunicationModel:
                     for p in self.processes.values()],
                 edges=[replace(e,pids_seen=set(e.pids_seen)) for e in self.edges.values()],
             )
+    def _format(self,ev,proc)->str:
+        when=time.strftime("%H:%M:%S",time.localtime(ev.wall_ts))
+        if not ev.is_network_event:
+            return f"{when}  {EV_NAMES.get(ev.type,'?'):<8} {proc.node_id:<18} {ev.filename}"
+        arrow="->" if ev.direction==DIR_OUT else "<-"
+        peer=f"{ev.peer_ip}:{ev.service_port}"
+        tail=""
+        if ev.type==EV_CLOSE:
+            tail=f"  {ev.duration_ns/1e6:.0f}ms tx={ev.bytes_sent} rx={ev.bytes_recv}"
+        return (f"{when}  {EV_NAMES.get(ev.type,'?'):<8} {proc.node_id:<18} "
+                f"{arrow} {peer:<22}{tail}")
+
+    def recent_events(self)->list:
+        with self._lock:
+            return list(self.recent)
