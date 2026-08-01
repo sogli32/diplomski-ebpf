@@ -24,6 +24,7 @@ class ObservationWindow:
     bytes_sent:int
     bytes_recv:int
     new_peers:int
+    new_peer_labels:tuple=()
 
     @property
     def duration_s(self)->float:
@@ -51,6 +52,7 @@ class ProcessInstance:
     _win_bytes_sent:int=0
     _win_bytes_recv:int=0
     _win_new_peers: int=0
+    _win_new_peer_labels: List[str]=field(default_factory=list)
 
     @property
     def identity(self)->tuple:
@@ -162,13 +164,15 @@ class CommunicationModel:
             if ev.type==EV_CONNECT and ev.direction==DIR_OUT:
                 peer=Endpoint(ev.peer_ip,ev.rport)
                 if peer not in proc.peers:
-                    proc.peers.add(peer)
-                    proc._win_new_peers+=1
+                            proc.peers.add(peer)
+                            proc._win_new_peers+=1
+                            proc._win_new_peer_labels.append(peer.label)
         elif ev.type==EV_CLOSE:
             edge.closed_count+=1
             edge.total_duration_ns+=ev.duration_ns
             edge.bytes_sent+=ev.bytes_sent
             edge.bytes_recv+=ev.bytes_recv
+        
             
     def add_traffic_sample(self, sample) -> None:
         with self._lock:
@@ -193,12 +197,14 @@ class CommunicationModel:
                     bytes_sent=proc._win_bytes_sent,
                     bytes_recv=proc._win_bytes_recv,
                     new_peers=proc._win_new_peers,
+                    new_peer_labels=tuple(proc._win_new_peer_labels),
                 )
                 proc.window_history.append(window)
                 proc._win_event_counts = Counter()
                 proc._win_bytes_sent = 0
                 proc._win_bytes_recv = 0
                 proc._win_new_peers = 0
+                proc._win_new_peer_labels = []
             stale=[ident for ident,p in self.processes.items()
                 if not p.listen_ports and now-p.last_seen>PROCESS_TTL_S]
             for ident in stale:

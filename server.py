@@ -8,7 +8,7 @@ from model import CommunicationModel
 CT_PROM="text/plain; version=0.0.4; charset=utf-8"
 
 class AgentServer:
-    def __init__(self,model:CommunicationModel, port: int=9500, host:str="0.0.0.0", lost_getter: Callable[[],int]=lambda:0,max_edges: int=metrics.DEFAULT_MAX_EDGES):
+    def __init__(self,model:CommunicationModel, port: int=9500, host:str="0.0.0.0", lost_getter: Callable[[],int]=lambda:0,max_edges: int=metrics.DEFAULT_MAX_EDGES, detector=None):
         self.model=model
         self.port=port
         self.host=host
@@ -16,9 +16,10 @@ class AgentServer:
         self.max_edges=max_edges
         self._httpd=None
         self._thread=None
+        self.detector=detector
     def _metrics_body(self)->bytes:
         snap=self.model.snapshot()
-        return metrics.render(snap,self.lost_getter(),self.max_edges).encode("utf-8")
+        return metrics.render(snap,self.lost_getter(),self.max_edges,self.detector).encode("utf-8")
     def start(self)->None:
         outer=self
 

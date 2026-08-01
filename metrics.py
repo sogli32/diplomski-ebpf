@@ -14,7 +14,7 @@ def _labels(**pairs)->str:
     inner=",".join(f'{k}="{escape_label(str(v))}"' for k,v in pairs.items())
     return "{"+inner+"}"
 
-def render(snap: Snapshot, lost_total: int=0, max_edges: int=DEFAULT_MAX_EDGES)->str:
+def render(snap: Snapshot, lost_total: int=0, max_edges: int=DEFAULT_MAX_EDGES,detector=None)->str:
     out=[]
 
     def metric(name:str, help_text: str,mtype:str)->None:
@@ -99,6 +99,21 @@ def render(snap: Snapshot, lost_total: int=0, max_edges: int=DEFAULT_MAX_EDGES)-
 
     metric("ebpf_edges_truncated","Grane izostavljene iz izvoza zbog ogranicenja kardinalnosti","gauge")
     out.append(f"ebpf_edges_truncated {truncated}")
+
+    if detector is not None:
+        d=detector.stats()
+        metric("ebpf_anomalies_total","Broj detektovanih anomalija po tipu","counter")
+        for typ,n in d["anomalies"].items():
+            out.append(f"ebpf_anomalies_total{_labels(type=typ.lower())} {n}")
+
+        metric("ebpf_alerts_total","Broj generisanih upozorenja po tipu","counter")
+        for typ,n in d["alerts"].items():
+            out.append(f"ebpf_alerts_total{_labels(type=typ.lower())} {n}")
+
+        metric("ebpf_alert_active","Alarm u statusu active (1) po tipu i komponenti","gauge")
+        for al in d["all"]:
+            lbl=_labels(type=al.type.lower(),node=al.node,status=al.status)
+            out.append(f"ebpf_alert_active{lbl} {1 if al.status=='active' else 0}")
 
     out.append("")
     return "\n".join(out)

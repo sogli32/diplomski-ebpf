@@ -3,20 +3,24 @@ import time
 from collector import Collector
 from model import CommunicationModel
 from server import AgentServer
+from detection import AnomalyDetector
 
 PERF_POLL_TIMEOUT_MS=200
 WINDOW_INTERVAL_S=5.0
 
-def print_summary(model:CommunicationModel)->None:
+def print_summary(model:CommunicationModel,detector:AnomalyDetector)->None:
     snap=model.snapshot()
     print(f"\n events: {snap.total_events}   " f"procceses: {len(snap.processes)} branches: {len(snap.edges)}")
     for proc in sorted(snap.processes, key=lambda p: p.last_seen, reverse=True)[:10]:  print(f"  {proc.label:<20} {dict(proc.event_counts)} "
               f"peers={len(proc.peers)} prozora={len(proc.window_history)}")
-
+    for al in detector.stats()["all"]:
+        if al.status=="active":
+            print(f" !! {al.type:<10} {al.node:<18} {al.reason} ")
 def main() ->int:
     model=CommunicationModel()
     collector=Collector()
-    server=AgentServer(model,port=9500,lost_getter=lambda:lost_total)
+    detector=AnomalyDetector()
+    server=AgentServer(model,port=9500,lost_getter=lambda:lost_total, detector=detector)
     lost_total=0
 
     def on_lost(count:int)->None:
@@ -41,10 +45,11 @@ def main() ->int:
                 for sample in collector.read_traffic_window():
                     model.add_traffic_sample(sample)
                 model.close_window(time.time())
-                print_summary(model)
+                detector.evaluate(model.snapshot(),time.time())
+                print_summary(model, detector)
                 next_window=now+WINDOW_INTERVAL_S
     except KeyboardInterrupt:
-        print_summary(model)
+        print_summary(model, detector)
         print(f"\n stopped. Lost events: {lost_total}",file=sys.stderr)
     finally:
         server.stop()
