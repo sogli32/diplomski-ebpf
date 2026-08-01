@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eBPF agent — komunikacija</title>
+<style>
+  :root{--bg:#faf9f7;--card:#fff;--line:#e5e3dd;--txt:#2c2c2a;--muted:#5f5e5a;
+        --red:#a32d2d;--redbg:#fceceb;--redline:#f0c9c9}
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;background:var(--bg);color:var(--txt);
+       font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  h1{font-size:17px;font-weight:500;margin:0}
+  .spacer{margin-left:auto}
+  label{font-size:12px;color:var(--muted)}
+  button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid #c9c7c0;
+         background:#fff;border-radius:6px;cursor:pointer}
+  button:hover{background:#f4f2ee}
+  #ports{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #c9c7c0;
+         border-radius:6px;background:#fff}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+         gap:12px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card .k{font-size:12px;color:var(--muted)}
+  .card .v{font-size:24px;font-weight:500;margin-top:2px}
+  .card.alarm{background:var(--redbg);border-color:var(--redline)}
+  .card.alarm .k,.card.alarm .v{color:var(--red)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;
+         margin-bottom:18px;overflow:hidden}
+  .panel h2{font-size:13px;font-weight:500;color:var(--muted);margin:0;
+            padding:10px 14px;border-bottom:1px solid var(--line);
+            display:flex;align-items:center;gap:10px}
+  .alat{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .alat select,.alat button{font:inherit;font-size:12px;padding:4px 9px;
+       border:1px solid #c9c7c0;border-radius:6px;background:#fff;cursor:pointer}
+  .alat button{min-width:30px}
+  #graf{height:540px;overflow:hidden;position:relative;cursor:grab;
+        background:#fff;touch-action:none}
+  #graf.vuce{cursor:grabbing}
+  #platno{position:absolute;top:0;left:0;transform-origin:0 0}
+  #platno svg{display:block}
+  .alert{display:flex;gap:12px;align-items:center;padding:11px 14px;
+         border-bottom:1px solid var(--line)}
+  .alert:last-child{border-bottom:0}
+  .alert.res{opacity:.5}
+  .tag{font-size:11px;padding:3px 9px;border-radius:6px;background:var(--redbg);
+       color:var(--red);white-space:nowrap}
+  .alert.res .tag{background:#f1efe8;color:var(--muted)}
+  .alert .body{flex:1;min-width:0}
+  .alert .node{font-size:13px}
+  .alert .why{font-size:12px;color:var(--muted)}
+  .meta{font-size:11px;color:var(--muted);white-space:nowrap}
+  pre{margin:0;padding:12px 14px;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;
+      max-height:340px;overflow:auto;white-space:pre}
+  .empty{padding:14px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>eBPF agent — komunikacija</h1>
+    <span class="spacer"></span>
+    <label>opseg <input id="ports" value="9600,9601,9602" size="14"></label>
+    <label><input type="checkbox" id="auto" checked> osvežavaj na 5s</label>
+    <button id="sada">osveži</button>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="k">komponenti</div><div class="v" id="c-proc">–</div></div>
+    <div class="card"><div class="k">grana</div><div class="v" id="c-edge">–</div></div>
+    <div class="card"><div class="k">događaja</div><div class="v" id="c-ev">–</div></div>
+    <div class="card"><div class="k">izgubljeno</div><div class="v" id="c-lost">–</div></div>
+    <div class="card" id="c-card"><div class="k">aktivnih alarma</div><div class="v" id="c-alarm">–</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>graf komunikacije
+      <span class="alat">
+        <button id="z-out" title="umanji">−</button>
+        <button id="z-in" title="uvećaj">+</button>
+        <button id="z-fit" title="uklopi u prozor">uklopi</button>
+      </span>
+    </h2>
+    <div id="graf"><div id="platno"></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>alarmi</h2>
+    <div id="alarmi"><div class="empty">učitavanje…</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>događaji</h2>
+    <pre id="dogadjaji"></pre>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const vreme = ts => new Date(ts*1000).toTimeString().slice(0,8);
+
+function crtajAlarme(lista){
+  const box = $("alarmi");
+  if(!lista.length){
+    box.innerHTML = '<div class="empty">nema zabeleženih alarma</div>';
+    return;
+  }
+  const red = [...lista].sort((a,b) =>
+    (a.status==="active"?0:1) - (b.status==="active"?0:1) || b.ts - a.ts);
+  box.innerHTML = red.map(a =>
+    '<div class="alert' + (a.status==="active" ? '' : ' res') + '">' +
+      '<span class="tag">' + esc(a.type.toLowerCase().replace("_"," ")) + '</span>' +
+      '<div class="body">' +
+        '<div class="node">' + esc(a.node) + '</div>' +
+        '<div class="why">' + esc(a.reason) + '</div>' +
+      '</div>' +
+      '<span class="meta">' + esc(a.status) + '</span>' +
+      '<span class="meta">' + vreme(a.ts) + '</span>' +
+    '</div>').join("");
+}
+
+async function osvezi(){
+  try{
+    const opseg = $("ports").value.trim();
+    const q = opseg ? "?ports=" + encodeURIComponent(opseg) : "";
+    const st = await (await fetch("/state" + q, {cache:"no-store"})).json();
+    $("c-proc").textContent = st.processes;
+    $("c-edge").textContent = st.edges;
+    $("c-ev").textContent   = st.events.toLocaleString("sr-RS");
+    $("c-lost").textContent = st.lost;
+
+    const aktivni = st.alerts.filter(a => a.status === "active");
+    $("c-alarm").textContent = aktivni.length;
+    $("c-card").className = "card" + (aktivni.length ? " alarm" : "");
+
+    crtajAlarme(st.alerts);
+    $("dogadjaji").textContent = st.events_recent.join("\n") || "(nema događaja)";
+
+    const svg = await (await fetch("/graph.svg" + q, {cache:"no-store"})).text();
+    postaviGraf(svg);
+  }catch(err){
+    console.error(err);
+  }
+}
+
+let zum = {k:1, x:0, y:0};
+let prvoCrtanje = true;
+
+function primeni(){
+  $("platno").style.transform =
+    "translate(" + zum.x + "px," + zum.y + "px) scale(" + zum.k + ")";
+}
+
+function postaviGraf(svgText){
+  const platno = $("platno");
+  platno.innerHTML = svgText;
+  const svg = platno.querySelector("svg");
+  if(!svg) return;
+  const vb = svg.viewBox.baseVal;
+  svg.removeAttribute("width");
+  svg.removeAttribute("height");
+  svg.style.width  = vb.width + "px";
+  svg.style.height = vb.height + "px";
+  if(prvoCrtanje){ prvoCrtanje = false; uklopi(); } else { primeni(); }
+}
+
+function uklopi(){
+  const svg = $("platno").querySelector("svg");
+  if(!svg) return;
+  const vb = svg.viewBox.baseVal;
+  const r  = $("graf").getBoundingClientRect();
+  if(!vb.width || !vb.height) return;
+  const k = Math.min(r.width/vb.width, r.height/vb.height) * 0.92;
+  zum = {k:k, x:(r.width - vb.width*k)/2, y:(r.height - vb.height*k)/2};
+  primeni();
+}
+
+function zumiraj(faktor, mx, my){
+  const nk = Math.min(8, Math.max(0.05, zum.k*faktor));
+  zum.x = mx - (mx - zum.x) * (nk/zum.k);
+  zum.y = my - (my - zum.y) * (nk/zum.k);
+  zum.k = nk;
+  primeni();
+}
+
+const platnoOkvir = $("graf");
+
+platnoOkvir.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = platnoOkvir.getBoundingClientRect();
+  zumiraj(e.deltaY < 0 ? 1.12 : 1/1.12, e.clientX - r.left, e.clientY - r.top);
+}, {passive:false});
+
+let vuce = null;
+platnoOkvir.addEventListener("pointerdown", e => {
+  vuce = {x:e.clientX - zum.x, y:e.clientY - zum.y};
+  platnoOkvir.classList.add("vuce");
+  platnoOkvir.setPointerCapture(e.pointerId);
+});
+platnoOkvir.addEventListener("pointermove", e => {
+  if(!vuce) return;
+  zum.x = e.clientX - vuce.x;
+  zum.y = e.clientY - vuce.y;
+  primeni();
+});
+platnoOkvir.addEventListener("pointerup", e => {
+  vuce = null;
+  platnoOkvir.classList.remove("vuce");
+});
+
+function sredina(){
+  const r = platnoOkvir.getBoundingClientRect();
+  return [r.width/2, r.height/2];
+}
+
+$("z-in").onclick  = () => zumiraj(1.25, ...sredina());
+$("z-out").onclick = () => zumiraj(1/1.25, ...sredina());
+$("z-fit").onclick = uklopi;
+$("sada").onclick = osvezi;
+$("ports").onchange = () => { prvoCrtanje = true; osvezi(); };
+setInterval(() => { if($("auto").checked) osvezi(); }, 5000);
+osvezi();
+</script>
+</body>
+</html>
