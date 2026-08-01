@@ -6,6 +6,7 @@ from collections import Counter,deque
 from events import DIR_OUT,EV_EXEC,EV_CONNECT,EV_ACCEPT, EV_CLOSE,EV_NAMES
 
 PROCESS_TTL_S=60.0
+EDG_TTL_S=300.0
 
 @dataclass(frozen=True)
 class Endpoint:
@@ -211,6 +212,9 @@ class CommunicationModel:
                 proc=self.processes.pop(ident)
                 if self._tgid_to_identity.get(proc.tgid)==ident:
                     del self._tgid_to_identity[proc.tgid]
+            stale_edges=[key for key,e in self.edges.items() if now-e.last_seen>EDG_TTL_S]
+            for key in stale_edges:
+                del self.edges[key]
             self._window_start = now
 
     def snapshot(self):

@@ -40,6 +40,7 @@ class Alert:
     last_ts:float
     status:str=ST_ACTIVE
     count:int=1
+    peer:str=""
 
 @dataclass
 class _ProcState:
@@ -83,7 +84,8 @@ class AnomalyDetector:
         if warm and w.new_peers>0:
             labels=", ".join(w.new_peer_labels) or "?"
             self._raise(TYPE_NEW_PEER,p,now,float(w.new_peers),0.0,
-                        f"prvi put otvara konekciju ka {labels}")
+                        f"prvi put otvara konekciju ka {labels}",
+                        peer=w.new_peer_labels[0] if w.new_peer_labels else "")
             fired.add(TYPE_NEW_PEER)
 
         # 6.2 intenzitet komunikacije
@@ -120,7 +122,7 @@ class AnomalyDetector:
                 al.status=ST_RESOLVED
                 al.last_ts=now
 
-    def _raise(self,typ,p,now,observed,baseline,reason)->None:
+    def _raise(self,typ,p,now,observed,baseline,reason,peer="")->None:
         self.anomalies_total[typ]+=1
         self._state[p.node_id].clean_streak[typ]=0
         key=(typ,p.node_id)
@@ -131,10 +133,11 @@ class AnomalyDetector:
             al.observed=observed
             al.baseline=baseline
             al.reason=reason
+            al.peer=peer
             return
         self.alerts_total[typ]+=1
         self.alerts[key]=Alert(type=typ,node=p.node_id,tgid=p.tgid,reason=reason,
-                               observed=observed,baseline=baseline,
+                               observed=observed,baseline=baseline,peer=peer,
                                first_ts=now,last_ts=now)
 
     def stats(self)->dict:
