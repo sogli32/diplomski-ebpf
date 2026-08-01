@@ -6,8 +6,9 @@ from typing import Dict, List
 WARMUP_WINDOWS=3    
 REF_WINDOWS=8 
 MIN_REF=3           
-MIN_EVENTS=20         
-INTENSITY_K=3.0      
+MIN_EVENTS=20
+MIN_BASE=10
+INTENSITY_K=3.0
 PATTERN_K=3.0         
 RESOLVE_WINDOWS=2    
 ALERT_TTL_S=300.0     
@@ -91,7 +92,7 @@ class AnomalyDetector:
         # 6.2 intenzitet komunikacije
         base=median(st.ref_events)
         if (warm and len(st.ref_events)>=MIN_REF and events>=MIN_EVENTS
-                and base>0 and events>INTENSITY_K*base):
+                and base>=MIN_BASE and events>INTENSITY_K*base):
             self._raise(TYPE_INTENSITY,p,now,events,base,
                         f"{events:.0f} dogadjaja u prozoru, referenca {base:.0f} "
                         f"({events/base:.1f}x, prag {INTENSITY_K}x)")
