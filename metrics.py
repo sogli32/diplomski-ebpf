@@ -39,6 +39,11 @@ def render(snap: Snapshot, lost_total: int=0, max_edges: int=DEFAULT_MAX_EDGES,d
     metric("ebpf_edges","Broj grana u modelu komunikacije","gauge")
     out.append(f"ebpf_edges {len(snap.edges)}")
 
+    # Veza je otvorena ako je registrovano uspostavljanje, a jos nije zatvaranje.
+    metric("ebpf_connections_open","Broj trenutno otvorenih mreznih veza","gauge")
+    out.append(f"ebpf_connections_open "
+               f"{sum(max(0,e.count-e.closed_count) for e in snap.edges)}")
+
     metric("ebpf_process_events_total","Broj dogadjaja po procesu i tipu dogadjaja","counter")
     for p in snap.processes:
         for ev_type,count in p.event_counts.items():
@@ -92,6 +97,10 @@ def render(snap: Snapshot, lost_total: int=0, max_edges: int=DEFAULT_MAX_EDGES,d
     metric("ebpf_edge_bytes_recv_total","Ukupno primljenih bajtova po grani","counter")
     for e in exported:
         out.append(f"ebpf_edge_bytes_recv_total{edge_labels(e)} {e.bytes_recv}")
+
+    metric("ebpf_edge_connections_open","Broj trenutno otvorenih veza po grani","gauge")
+    for e in exported:
+        out.append(f"ebpf_edge_connections_open{edge_labels(e)} {max(0,e.count-e.closed_count)}")
 
     metric("ebpf_edge_instances","Broj razlicitih instanci procesa koje su doprinele grani","gauge")
     for e in exported:

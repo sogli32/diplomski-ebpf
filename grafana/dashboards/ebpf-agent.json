@@ -83,6 +83,44 @@
         "excludeByName": { "Time": true, "job": true, "instance": true, "instanca": true, "okruzenje": true, "__name__": true },
         "renameByName": { "node": "Komponenta", "direction": "Smer", "peer": "Odrediste", "port": "Port", "Value": "Konekcija" }
       } }]
+    },
+    {
+      "type": "timeseries", "id": 8, "title": "Detektovane anomalije po tipu",
+      "description": "Skok na grafiku oznacava trenutak u kome je heuristika prijavila odstupanje.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "decimals": 0,
+        "custom": { "drawStyle": "bars", "lineWidth": 1, "fillOpacity": 60, "showPoints": "never" } } },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["sum"] },
+        "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "sum by (type) (increase(ebpf_anomalies_total[1m]))", "legendFormat": "{{type}}" }]
+    },
+    {
+      "type": "table", "id": 9, "title": "Alarmi",
+      "description": "Vrednost 1 znaci alarm u statusu active; povuceni, istekli i potvrdjeni imaju 0.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "align": "auto", "filterable": true } } },
+      "options": { "showHeader": true, "sortBy": [{ "desc": true, "displayName": "Aktivan" }] },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "ebpf_alert_active", "format": "table", "instant": true }],
+      "transformations": [{ "id": "organize", "options": {
+        "excludeByName": { "Time": true, "job": true, "instance": true, "__name__": true },
+        "renameByName": { "type": "Tip", "node": "Komponenta", "status": "Status", "Value": "Aktivan" }
+      } }]
+    },
+    {
+      "type": "timeseries", "id": 10, "title": "Otvorene mrezne veze",
+      "description": "Veze kod kojih je registrovano uspostavljanje, a jos nije zatvaranje.",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 31 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "decimals": 0,
+        "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" } } },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "single" } },
+      "targets": [{ "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "ebpf_connections_open", "legendFormat": "ukupno" }]
     }
   ],
   "refresh": "5s",
