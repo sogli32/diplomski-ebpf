@@ -1,15 +1,15 @@
-{"ts": 1785680467.0102534, "kind": "run_start", "scenario": "baseline", "duration": 120.0, "rate": 2.0}
-{"ts": 1785680467.010422, "kind": "phase", "scenario": "baseline", "phase": "baseline", "rate": 2.0, "url": "http://127.0.0.1:9600/work", "t_rel": 0.0}
-{"ts": 1785680467.0116355, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 0.0}
-{"ts": 1785680477.0150177, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 10.0}
-{"ts": 1785680487.0189526, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 20.0}
-{"ts": 1785680497.0241053, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 30.0}
-{"ts": 1785680507.029484, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 40.0}
-{"ts": 1785680517.029673, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 50.0}
-{"ts": 1785680527.0335689, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 60.0}
-{"ts": 1785680537.036078, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 70.0}
-{"ts": 1785680547.0376897, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 80.0}
-{"ts": 1785680557.0420055, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 90.0}
-{"ts": 1785680567.0437515, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 100.0}
-{"ts": 1785680577.0487459, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 110.0}
-{"ts": 1785680587.014742, "kind": "run_end", "scenario": "baseline", "ok": 240, "fail": 0, "achieved_rate": 2.0, "p50": 30.69, "p95": 31.32, "p99": 31.56}
+{"ts": 1785699084.193984, "kind": "run_start", "scenario": "baseline", "duration": 120.0, "rate": 2.0}
+{"ts": 1785699084.1940954, "kind": "phase", "scenario": "baseline", "phase": "baseline", "rate": 2.0, "url": "http://127.0.0.1:9600/work", "t_rel": 0.0}
+{"ts": 1785699084.1949942, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 0.0}
+{"ts": 1785699094.1972558, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 10.0}
+{"ts": 1785699104.199738, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 20.0}
+{"ts": 1785699114.2028453, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 30.0}
+{"ts": 1785699124.2063015, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 40.0}
+{"ts": 1785699134.20964, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 50.0}
+{"ts": 1785699144.2127094, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 60.0}
+{"ts": 1785699154.2154927, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 70.0}
+{"ts": 1785699164.2186468, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 80.0}
+{"ts": 1785699174.2224536, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 90.0}
+{"ts": 1785699184.2256637, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 100.0}
+{"ts": 1785699194.2265763, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 110.0}
+{"ts": 1785699204.1972685, "kind": "run_end", "scenario": "baseline", "ok": 240, "fail": 0, "achieved_rate": 2.0, "p50": 29.49, "p95": 31.66, "p99": 34.43}

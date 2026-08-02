@@ -1,15 +1,15 @@
-{"ts": 1785680339.3419032, "kind": "run_start", "scenario": "ramp", "duration": 120.0, "rate": 2.0}
-{"ts": 1785680339.3420718, "kind": "phase", "scenario": "ramp", "phase": "ramp", "rate": 2.0000099274, "url": "http://127.0.0.1:9600/work", "t_rel": 0.0}
-{"ts": 1785680339.3432512, "kind": "rate", "scenario": "ramp", "rate": 2.0, "t_rel": 0.0}
-{"ts": 1785680349.3498456, "kind": "rate", "scenario": "ramp", "rate": 2.67, "t_rel": 10.0}
-{"ts": 1785680359.3534317, "kind": "rate", "scenario": "ramp", "rate": 3.33, "t_rel": 20.0}
-{"ts": 1785680369.3586824, "kind": "rate", "scenario": "ramp", "rate": 4.0, "t_rel": 30.0}
-{"ts": 1785680379.363622, "kind": "rate", "scenario": "ramp", "rate": 4.67, "t_rel": 40.0}
-{"ts": 1785680389.367186, "kind": "rate", "scenario": "ramp", "rate": 5.33, "t_rel": 50.0}
-{"ts": 1785680399.3709524, "kind": "rate", "scenario": "ramp", "rate": 6.0, "t_rel": 60.0}
-{"ts": 1785680409.3724813, "kind": "rate", "scenario": "ramp", "rate": 6.67, "t_rel": 70.0}
-{"ts": 1785680419.3765104, "kind": "rate", "scenario": "ramp", "rate": 7.34, "t_rel": 80.0}
-{"ts": 1785680429.3791802, "kind": "rate", "scenario": "ramp", "rate": 8.0, "t_rel": 90.0}
-{"ts": 1785680439.377953, "kind": "rate", "scenario": "ramp", "rate": 8.67, "t_rel": 100.0}
-{"ts": 1785680449.3874238, "kind": "rate", "scenario": "ramp", "rate": 9.34, "t_rel": 110.0}
-{"ts": 1785680459.3443935, "kind": "run_end", "scenario": "ramp", "ok": 718, "fail": 0, "achieved_rate": 5.98, "p50": 30.91, "p95": 31.55, "p99": 31.82}
+{"ts": 1785698956.5394087, "kind": "run_start", "scenario": "ramp", "duration": 120.0, "rate": 2.0}
+{"ts": 1785698956.5395875, "kind": "phase", "scenario": "ramp", "phase": "ramp", "rate": 2.000010380933357, "url": "http://127.0.0.1:9600/work", "t_rel": 0.0}
+{"ts": 1785698956.5404067, "kind": "rate", "scenario": "ramp", "rate": 2.0, "t_rel": 0.0}
+{"ts": 1785698966.5485885, "kind": "rate", "scenario": "ramp", "rate": 2.67, "t_rel": 10.0}
+{"ts": 1785698976.5485544, "kind": "rate", "scenario": "ramp", "rate": 3.33, "t_rel": 20.0}
+{"ts": 1785698986.552206, "kind": "rate", "scenario": "ramp", "rate": 4.0, "t_rel": 30.0}
+{"ts": 1785698996.5551329, "kind": "rate", "scenario": "ramp", "rate": 4.67, "t_rel": 40.0}
+{"ts": 1785699006.556112, "kind": "rate", "scenario": "ramp", "rate": 5.33, "t_rel": 50.0}
+{"ts": 1785699016.5577307, "kind": "rate", "scenario": "ramp", "rate": 6.0, "t_rel": 60.0}
+{"ts": 1785699026.5611682, "kind": "rate", "scenario": "ramp", "rate": 6.67, "t_rel": 70.0}
+{"ts": 1785699036.5631864, "kind": "rate", "scenario": "ramp", "rate": 7.33, "t_rel": 80.0}
+{"ts": 1785699046.5652235, "kind": "rate", "scenario": "ramp", "rate": 8.0, "t_rel": 90.0}
+{"ts": 1785699056.5683236, "kind": "rate", "scenario": "ramp", "rate": 8.67, "t_rel": 100.0}
+{"ts": 1785699066.570716, "kind": "rate", "scenario": "ramp", "rate": 9.34, "t_rel": 110.0}
+{"ts": 1785699076.5426228, "kind": "run_end", "scenario": "ramp", "ok": 719, "fail": 0, "achieved_rate": 5.99, "p50": 28.96, "p95": 30.19, "p99": 31.37}

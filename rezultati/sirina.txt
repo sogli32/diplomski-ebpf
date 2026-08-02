@@ -1,0 +1,10 @@
+scenario baseline, bez zadatog opsega posmatranja, 26 prozora
+
+cvorova sa bar jednim aktivnim alarmom : 2
+  posmatrana aplikacija                : 0
+  nepovezani procesi                   : 2
+
+  MemoryPoller/2461            intensityx5, new_peerx3, patternx4
+  ThreadPoolForeg/7739         new_peerx2
+
+Svi su tehnicki tacni - zato se detekcija ogranicava na EBPF_OBSERVED_PORTS.
