@@ -19,6 +19,18 @@ STOPA=2
 cd "$(dirname "$0")"
 mkdir -p "$REZ"
 
+# Bez argumenata ide cela serija; sa argumentima samo navedeni scenariji.
+#   ./merenja.sh baseline
+IZABRANI=("$@")
+treba() {
+    [ ${#IZABRANI[@]} -eq 0 ] && return 0
+    local x
+    for x in "${IZABRANI[@]}"; do
+        [ "$x" = "$1" ] && return 0
+    done
+    return 1
+}
+
 # ss bez root-a ne prikazuje PID tudjeg procesa, a agent radi pod sudo.
 agent_pid() {
     pgrep -f "^python3 main\.py$" | head -1
@@ -89,6 +101,15 @@ except Exception:
     print("?")
 PY
 )
+    # Scenariji bez ocekivane anomalije daju referentnu sliku grafa,
+    # koja se u radu poredi sa anomalnom.
+    case "$naziv" in
+        baseline|ramp)
+            curl -s -m 5 "localhost:$PORT/graph.dot?ports=$OPSEG" \
+                > "$REZ/graf-$naziv.dot" 2>/dev/null
+            ;;
+    esac
+
     alarma=$(grep -c '^ebpf_alert_active.*} 1$' "$REZ/metrics-$naziv.txt" || true)
     printf "  neuspelih zahteva: %-6s aktivnih alarma: %s\n" "$fail" "$alarma"
     if [ "$fail" != "0" ]; then
@@ -98,6 +119,7 @@ PY
 
 scenario() {
     local naziv=$1; shift
+    treba "$naziv" || return 0
     echo
     echo "=== $naziv ==="
     if ! ./demo/start.sh check > /dev/null 2>&1; then
@@ -128,12 +150,14 @@ scenario payload  --warmup $((TRAJANJE / 2)) --payload-size 100000
 scenario ramp     --ramp-to 10
 
 echo
-echo "=== referentno merenje bez instrumentacije ==="
-./demo/start.sh check > /dev/null 2>&1 || { echo "  lanac nije ispravan"; exit 1; }
-zaustavi_agenta || exit 1
-python3 demo/load_gen.py --scenario baseline --duration "$TRAJANJE" --rate "$STOPA" \
-    --events "$REZ/run-baseline-noagent.jsonl" 2>/dev/null
-echo "  gotovo"
+if treba baseline; then
+    echo "=== referentno merenje bez instrumentacije ==="
+    ./demo/start.sh check > /dev/null 2>&1 || { echo "  lanac nije ispravan"; exit 1; }
+    zaustavi_agenta || exit 1
+    python3 demo/load_gen.py --scenario baseline --duration "$TRAJANJE" --rate "$STOPA" \
+        --events "$REZ/run-baseline-noagent.jsonl" 2>/dev/null
+    echo "  gotovo"
+fi
 
 echo
 echo "=== slike grafa ==="

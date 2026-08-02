@@ -1,0 +1,10 @@
+scenario     prozora  anom   TP   FN   FP   TN  gran  detektovan
+baseline          25     0    0    0    0   25     0  -
+new-peer          25     1    1    0    0   22     2  da
+burst             25     2    2    0    1   20     2  da
+payload           25    12   12    0    0   12     1  da
+ramp              25     0    0    0    0   25     0  -
+
+Detection Rate (scenario) = 3/3 = 1.00
+Detection Rate (prozor)   = 15/15 = 1.00
+False Positive Rate       = 1/105 = 0.010

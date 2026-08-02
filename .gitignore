@@ -22,3 +22,7 @@ out/*.png
 *.swo
 
 *.jsonl
+
+# Serija merenja je isporuka rada, ne privremeni fajlovi.
+!rezultati/*.jsonl
+!rezultati/*.dot
