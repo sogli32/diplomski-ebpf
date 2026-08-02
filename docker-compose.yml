@@ -1,4 +1,4 @@
-version: "3.8"
+version: "3.9"
 
 services:
   prometheus:
@@ -33,6 +33,42 @@ services:
     depends_on:
       - prometheus
     restart: unless-stopped
+
+  storage:
+    build: ./demo
+    container_name: diplomski-ebpf-storage
+    profiles: ["demo"]
+    network_mode: host
+    command: ["python3", "storage_service.py", "9601"]
+    restart: unless-stopped
+
+  storage-alt:
+    build: ./demo
+    container_name: diplomski-ebpf-storage-alt
+    profiles: ["demo"]
+    network_mode: host
+    command: ["python3", "storage_service.py", "9602"]
+    restart: unless-stopped
+
+  backend:
+    build: ./demo
+    container_name: diplomski-ebpf-backend
+    profiles: ["demo"]
+    network_mode: host
+    command: ["python3", "backend_service.py", "9600", "9601", "9602"]
+    depends_on:
+      - storage
+      - storage-alt
+    restart: unless-stopped
+
+  load-gen:
+    build: ./demo
+    profiles: ["load"]
+    network_mode: host
+    volumes:
+      - ./rezultati:/app/rezultati
+    entrypoint: ["python3", "load_gen.py"]
+
 volumes:
   prometheus-data:
   grafana-data:

@@ -15,6 +15,10 @@ LOG_DIR=/tmp
 
 cd "$(dirname "$0")/.."
 
+u_kontejnerima() {
+    docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^diplomski-ebpf-backend$'
+}
+
 oslobodi() {
     local port=$1 pid
     pid=$(ss -ltnpH "sport = :$port" 2>/dev/null | grep -oP 'pid=\K[0-9]+' | head -1)
@@ -51,18 +55,27 @@ proveri() {
 }
 
 if [ "${1:-}" != "check" ]; then
-    echo "gasim staro"
-    oslobodi "$BACKEND_PORT"
-    oslobodi "$STORAGE_PORT"
-    oslobodi "$ALT_PORT"
+    if u_kontejnerima; then
+        # Gasenje po portu ovde ne bi pomoglo: restart politika bi vratila
+        # kontejner i port bi ostao zauzet.
+        echo "demo radi u kontejnerima, restartujem ih"
+        docker-compose --profile demo restart > /dev/null 2>&1 \
+            || docker compose --profile demo restart > /dev/null 2>&1
+        sleep 3
+    else
+        echo "gasim staro"
+        oslobodi "$BACKEND_PORT"
+        oslobodi "$STORAGE_PORT"
+        oslobodi "$ALT_PORT"
 
-    echo "pokrecem servise"
-    pokreni "$LOG_DIR/storage-$STORAGE_PORT.log" python3 demo/storage_service.py "$STORAGE_PORT"
-    pokreni "$LOG_DIR/storage-$ALT_PORT.log"     python3 demo/storage_service.py "$ALT_PORT"
-    sleep 2
-    pokreni "$LOG_DIR/backend-$BACKEND_PORT.log" python3 demo/backend_service.py \
-        "$BACKEND_PORT" "$STORAGE_PORT" "$ALT_PORT"
-    sleep 2
+        echo "pokrecem servise"
+        pokreni "$LOG_DIR/storage-$STORAGE_PORT.log" python3 demo/storage_service.py "$STORAGE_PORT"
+        pokreni "$LOG_DIR/storage-$ALT_PORT.log"     python3 demo/storage_service.py "$ALT_PORT"
+        sleep 2
+        pokreni "$LOG_DIR/backend-$BACKEND_PORT.log" python3 demo/backend_service.py \
+            "$BACKEND_PORT" "$STORAGE_PORT" "$ALT_PORT"
+        sleep 2
+    fi
 fi
 
 echo "provera lanca"
