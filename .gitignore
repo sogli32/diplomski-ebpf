@@ -8,7 +8,6 @@ venv/
 
 out/
 rezultati/*.csv
-rezultati/*.jsonl
 *.log
 
 *.dot
