@@ -1,3 +1,4 @@
+import os
 import sys
 import time
 from collector import Collector
@@ -7,6 +8,11 @@ from detection import AnomalyDetector
 
 PERF_POLL_TIMEOUT_MS=200
 WINDOW_INTERVAL_S=5.0
+
+# Prazno znaci da se detekcija primenjuje na sve procese.
+# EBPF_OBSERVED_PORTS=9600,9601,9602 je ogranicava na posmatranu aplikaciju.
+OBSERVED_PORTS={int(x) for x in os.environ.get("EBPF_OBSERVED_PORTS","").split(",")
+                if x.strip().isdigit()}
 
 def print_summary(model:CommunicationModel,detector:AnomalyDetector)->None:
     snap=model.snapshot()
@@ -19,7 +25,7 @@ def print_summary(model:CommunicationModel,detector:AnomalyDetector)->None:
 def main() ->int:
     model=CommunicationModel()
     collector=Collector()
-    detector=AnomalyDetector()
+    detector=AnomalyDetector(observed_ports=OBSERVED_PORTS)
     server=AgentServer(model,port=9500,lost_getter=lambda:lost_total, detector=detector)
     lost_total=0
 

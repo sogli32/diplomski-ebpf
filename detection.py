@@ -51,19 +51,28 @@ class _ProcState:
     windows_seen:int=0
 
 class AnomalyDetector:
-    def __init__(self)->None:
+    def __init__(self,observed_ports=None)->None:
+        self.observed_ports=set(observed_ports or ())
         self.alerts: Dict[tuple,Alert]={}
         self.anomalies_total={t:0 for t in ALL_TYPES}
         self.alerts_total={t:0 for t in ALL_TYPES}
         self._state: Dict[str,_ProcState]={}
         self._lock=threading.Lock()
 
+    # Prazan opseg znaci da se ocenjuju svi procesi (genericki observer).
+    # Zadat opseg ogranicava detekciju na komponente koje slusaju na tim
+    # portovima, cime merenje prestaje da zavisi od ostatka sistema.
+    def _in_scope(self,p)->bool:
+        if not self.observed_ports:
+            return True
+        return bool(p.listen_ports & self.observed_ports)
+
     def evaluate(self,snap,now:float=None)->None:
         now=now if now is not None else time.time()
         with self._lock:
             live=set()
             for p in snap.processes:
-                if not p.window_history:
+                if not p.window_history or not self._in_scope(p):
                     continue
                 live.add(p.node_id)
                 self._eval_process(p,p.window_history[-1],now)
