@@ -56,8 +56,12 @@ class _ProcState:
     windows_seen:int=0
 
 class AnomalyDetector:
-    def __init__(self,observed_ports=None)->None:
+    def __init__(self,observed_ports=None,intensity_k=INTENSITY_K,
+                 pattern_k=PATTERN_K,freeze_ref=True)->None:
         self.observed_ports=set(observed_ports or ())
+        self.intensity_k=intensity_k
+        self.pattern_k=pattern_k
+        self.freeze_ref=freeze_ref
         self.alerts: Dict[tuple,Alert]={}
         self.anomalies_total={t:0 for t in ALL_TYPES}
         self.alerts_total={t:0 for t in ALL_TYPES}
@@ -114,25 +118,25 @@ class AnomalyDetector:
         # 6.2 intenzitet komunikacije
         base=median(st.ref_events)
         if (warm and len(st.ref_events)>=MIN_REF and events>=MIN_EVENTS
-                and base>=MIN_BASE and events>INTENSITY_K*base):
+                and base>=MIN_BASE and events>self.intensity_k*base):
             self._raise(TYPE_INTENSITY,p,now,events,base,
                         f"{events:.0f} dogadjaja u prozoru, referenca {base:.0f} "
-                        f"({events/base:.1f}x, prag {INTENSITY_K}x)")
+                        f"({events/base:.1f}x, prag {self.intensity_k}x)")
             fired.add(TYPE_INTENSITY)
 
         # 6.3 promena obrasca ponasanja
         rbase=median(st.ref_ratio)
         if (warm and len(st.ref_ratio)>=MIN_REF and events>=MIN_EVENTS
-                and rbase>0 and ratio>PATTERN_K*rbase):
+                and rbase>0 and ratio>self.pattern_k*rbase):
             self._raise(TYPE_PATTERN,p,now,ratio,rbase,
                         f"{ratio:.0f} B po dogadjaju, referenca {rbase:.0f} "
-                        f"({ratio/rbase:.1f}x, prag {PATTERN_K}x)")
+                        f"({ratio/rbase:.1f}x, prag {self.pattern_k}x)")
             fired.add(TYPE_PATTERN)
 
-        if events>0 and TYPE_INTENSITY not in fired:
+        if events>0 and (not self.freeze_ref or TYPE_INTENSITY not in fired):
             st.ref_events.append(events)
             del st.ref_events[:-REF_WINDOWS]
-        if events>0 and TYPE_PATTERN not in fired:
+        if events>0 and (not self.freeze_ref or TYPE_PATTERN not in fired):
             st.ref_ratio.append(ratio)
             del st.ref_ratio[:-REF_WINDOWS]
 

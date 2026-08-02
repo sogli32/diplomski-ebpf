@@ -56,8 +56,14 @@ zaustavi_agenta() {
 }
 
 pokreni_agenta() {
+    local naziv=${1:-} trag=""
     sudo -v || return 1
-    sudo EBPF_OBSERVED_PORTS="$OPSEG" setsid nohup python3 main.py \
+    if [ -n "$naziv" ]; then
+        trag="$REZ/windows-$naziv.jsonl"
+        sudo rm -f "$trag"
+    fi
+    sudo EBPF_OBSERVED_PORTS="$OPSEG" EBPF_WINDOW_TRACE="$trag" \
+        setsid nohup python3 main.py \
         > /tmp/agent.log 2>&1 < /dev/null &
     for _ in $(seq 40); do
         if port_slusa; then
@@ -128,7 +134,7 @@ scenario() {
         exit 1
     fi
     zaustavi_agenta || exit 1
-    pokreni_agenta  || exit 1
+    pokreni_agenta "$naziv" || exit 1
     uhvati_graf "$naziv"
     python3 demo/load_gen.py --scenario "$naziv" --duration "$TRAJANJE" \
         --rate "$STOPA" "$@" --events "$REZ/run-$naziv.jsonl" 2>/dev/null
@@ -172,6 +178,21 @@ pokreni_agenta > /dev/null 2>&1 || true
 python3 "$REZ/evaluacija.py" \
     "$REZ/run-baseline.jsonl" "$REZ/run-new-peer.jsonl" "$REZ/run-burst.jsonl" \
     "$REZ/run-payload.jsonl" "$REZ/run-ramp.jsonl" | tee "$REZ/evaluacija-7.3.txt"
+
+sudo chown "$(id -u):$(id -g)" "$REZ"/windows-*.jsonl 2>/dev/null || true
+gzip -f "$REZ"/windows-*.jsonl 2>/dev/null || true
+
+echo
+echo "=== osetljivost na prag (9.3) ==="
+python3 "$REZ/replay.py" sweep | tee "$REZ/pragovi-9.3.txt"
+
+echo
+echo "=== adaptacija pragova (8) ==="
+python3 "$REZ/replay.py" zastita | tee "$REZ/zastita-8.txt"
+
+echo
+echo "=== sirina bez zadatog opsega ==="
+python3 "$REZ/replay.py" sirina | tee "$REZ/sirina.txt"
 
 echo
 echo "rezultati su u $REZ/"
