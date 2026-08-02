@@ -21,6 +21,11 @@ ALL_TYPES=(TYPE_NEW_PEER,TYPE_INTENSITY,TYPE_PATTERN)
 ST_ACTIVE="active"
 ST_RESOLVED="resolved"
 ST_EXPIRED="expired"
+ST_ACK="acknowledged"
+
+# Alarm koji korisnik potvrdi i dalje prati stanje: moze da se povuce ili
+# istekne, ali se ne prijavljuje ponovo dok anomalija traje.
+OTVORENI=(ST_ACTIVE,ST_ACK)
 
 def median(values)->float:
     if not values:
@@ -79,8 +84,16 @@ class AnomalyDetector:
             for node in [n for n in self._state if n not in live]:
                 del self._state[node]
             for al in self.alerts.values():
-                if al.status==ST_ACTIVE and now-al.last_ts>ALERT_TTL_S:
+                if al.status in OTVORENI and now-al.last_ts>ALERT_TTL_S:
                     al.status=ST_EXPIRED
+
+    def acknowledge(self,typ:str,node:str)->bool:
+        with self._lock:
+            al=self.alerts.get((typ.upper(),node))
+            if al is None or al.status!=ST_ACTIVE:
+                return False
+            al.status=ST_ACK
+            return True
 
     def _eval_process(self,p,w,now)->None:
         st=self._state.setdefault(p.node_id,_ProcState())
@@ -125,7 +138,7 @@ class AnomalyDetector:
 
         for typ in ALL_TYPES:
             al=self.alerts.get((typ,p.node_id))
-            if al is None or al.status!=ST_ACTIVE or typ in fired:
+            if al is None or al.status not in OTVORENI or typ in fired:
                 continue
             st.clean_streak[typ]=st.clean_streak.get(typ,0)+1
             if st.clean_streak[typ]>=RESOLVE_WINDOWS:
@@ -137,7 +150,7 @@ class AnomalyDetector:
         self._state[p.node_id].clean_streak[typ]=0
         key=(typ,p.node_id)
         al=self.alerts.get(key)
-        if al is not None and al.status==ST_ACTIVE:
+        if al is not None and al.status in OTVORENI:
             al.last_ts=now
             al.count+=1
             al.observed=observed

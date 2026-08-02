@@ -70,6 +70,23 @@ class AgentServer:
                 self.send_header("Cache-Control","no-store")
                 self.end_headers()
                 self.wfile.write(body)
+
+            def do_POST(self):
+                parsed=urlparse(self.path)
+                if parsed.path!="/ack" or outer.detector is None:
+                    self.send_error(404)
+                    return
+                q=parse_qs(parsed.query)
+                typ=q.get("type",[""])[0]
+                node=q.get("node",[""])[0]
+                ok=outer.detector.acknowledge(typ,node) if typ and node else False
+                body=b'{"ok":true}' if ok else b'{"ok":false}'
+                self.send_response(200 if ok else 404)
+                self.send_header("Content-Type",CT_JSON)
+                self.send_header("Content-Length",str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
             def log_message(self,*args):
                 pass
         self._httpd=ThreadingHTTPServer((self.host,self.port), Handler)

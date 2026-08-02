@@ -52,6 +52,7 @@
   .alert .node{font-size:13px}
   .alert .why{font-size:12px;color:var(--muted)}
   .meta{font-size:11px;color:var(--muted);white-space:nowrap}
+  button.ack{font-size:11px;padding:3px 10px;white-space:nowrap}
   pre{margin:0;padding:12px 14px;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;
       max-height:340px;overflow:auto;white-space:pre}
   .empty{padding:14px;color:var(--muted);font-size:13px}
@@ -119,8 +120,21 @@ function crtajAlarme(lista){
         '<div class="why">' + esc(a.reason) + '</div>' +
       '</div>' +
       '<span class="meta">' + esc(a.status) + '</span>' +
+      (a.status === "active"
+        ? '<button class="ack" data-type="' + esc(a.type) + '" data-node="' +
+          esc(a.node) + '">potvrdi</button>'
+        : '') +
       '<span class="meta">' + vreme(a.ts) + '</span>' +
     '</div>').join("");
+
+  box.querySelectorAll("button.ack").forEach(b => {
+    b.onclick = async () => {
+      b.disabled = true;
+      await fetch("/ack?type=" + encodeURIComponent(b.dataset.type) +
+                  "&node=" + encodeURIComponent(b.dataset.node), {method:"POST"});
+      osvezi();
+    };
+  });
 }
 
 async function osvezi(){
