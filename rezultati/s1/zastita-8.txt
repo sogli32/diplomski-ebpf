@@ -1,0 +1,8 @@
+scenario payload, alarm PATTERN nad python3:9600, 26 prozora po 5 s
+A = aktivan, R = povucen, E = istekao, . = nema alarma
+
+sa zastitom : ............AAAAAAAAAAAAAA
+bez zastite : ............AAAAAARRRRRRRR
+
+Bez zastite se anomalne vrednosti posle REF_WINDOWS prozora ugrade u referencu
+i alarm se sam povuce iako anomalija traje.

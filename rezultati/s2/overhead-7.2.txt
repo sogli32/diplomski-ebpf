@@ -1,0 +1,45 @@
+sistem sa 12 jezgara, medijane po prozoru od 5 s
+
+CPU sistema, u procentima ukupnog kapaciteta
+scenario       sa instr.  bez instr.   razlika   sum p95
+baseline           0.7 %       0.5 %     +0.21      0.15
+new-peer           0.7 %       0.5 %     +0.18      0.12
+burst              0.7 %       0.5 %     +0.17      5.27
+payload            0.7 %       0.5 %     +0.17      0.15
+ramp               1.2 %       0.9 %     +0.31      0.43
+
+CPU po procesu, u procentima jednog jezgra
+scenario         agent    servisi sa   servisi bez   razlika
+baseline         1.4 %         1.8 %         1.8 %     +0.00
+new-peer         1.2 %         2.0 %         1.8 %     +0.20
+burst            1.2 %         1.8 %         1.8 %     +0.00
+payload          1.2 %         1.8 %         1.8 %     +0.00
+ramp             2.2 %         5.4 %         5.2 %     +0.20
+
+Latencija demo aplikacije, u milisekundama
+scenario          p95 sa / bez      p99 sa / bez     ovh p95     ovh p99
+baseline         36.98 / 36.63     73.35 / 72.82      +1.0 %      +0.7 %
+new-peer         36.94 / 72.55     73.56 / 72.85     -49.1 %      +1.0 %
+burst            31.56 / 31.00     73.09 / 72.67      +1.8 %      +0.6 %
+payload          73.21 / 72.53     73.73 / 73.38      +0.9 %      +0.5 %
+ramp             31.41 / 30.85     72.90 / 61.83      +1.8 %     +17.9 %
+
+Memorija agenta, u megabajtima
+scenario         RSS med     RSS max
+baseline           193.2       193.6
+new-peer           193.2       193.4
+burst              193.2       193.7
+payload            193.5       193.8
+ramp               193.7       194.3
+
+Throughput, postignuti zahtevi u sekundi
+scenario       sa instr.  bez instr.   razlika
+baseline            2.00        2.00    +0.0 %
+new-peer            2.00        2.00    +0.0 %
+burst               5.92        5.92    +0.0 %
+payload             2.00        2.00    +0.0 %
+ramp                5.98        5.98    +0.0 %
+
+Kolona 'sum p95' je razmak izmedju medijane i p95 sistemskog CPU-a
+u istom merenju, dakle prirodno rasipanje. Razlika koja je manja od
+nje nije razdvojena od suma.

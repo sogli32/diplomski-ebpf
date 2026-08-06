@@ -1,0 +1,16 @@
+{"ts": 1786035371.810633, "kind": "run_start", "scenario": "new-peer", "duration": 120.0, "rate": 2.0}
+{"ts": 1786035371.8107655, "kind": "phase", "scenario": "new-peer", "phase": "baseline", "rate": 2.0, "url": "http://127.0.0.1:9600/work", "t_rel": 0.0}
+{"ts": 1786035371.8117392, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 0.0}
+{"ts": 1786035381.8181858, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 10.0}
+{"ts": 1786035391.8211133, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 20.0}
+{"ts": 1786035401.8241024, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 30.0}
+{"ts": 1786035411.8251169, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 40.0}
+{"ts": 1786035421.8263695, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 50.0}
+{"ts": 1786035431.8140998, "kind": "phase", "scenario": "new-peer", "phase": "new-peer", "rate": 2.0, "url": "http://127.0.0.1:9600/work?target=alt", "t_rel": 60.0}
+{"ts": 1786035431.830274, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 60.0}
+{"ts": 1786035441.8319087, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 70.0}
+{"ts": 1786035451.8330047, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 80.0}
+{"ts": 1786035461.8347943, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 90.0}
+{"ts": 1786035471.83746, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 100.0}
+{"ts": 1786035481.840274, "kind": "rate", "scenario": "new-peer", "rate": 2.0, "t_rel": 110.0}
+{"ts": 1786035491.8144972, "kind": "run_end", "scenario": "new-peer", "ok": 240, "fail": 0, "achieved_rate": 2.0, "p50": 30.51, "p95": 72.57, "p99": 72.81}

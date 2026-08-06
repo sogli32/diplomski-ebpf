@@ -1,0 +1,14 @@
+ebpf_events_total 17090
+ebpf_events_lost_total 0
+ebpf_processes 150
+ebpf_processes_seen_total 307
+ebpf_edges 73
+ebpf_process_window_events{node="python3:9600",comm="python3",tgid="7574"} 101
+ebpf_process_window_events{node="python3:9601",comm="python3",tgid="7571"} 50
+ebpf_process_new_peers{node="python3:9600",comm="python3",tgid="7574"} 0
+ebpf_process_new_peers{node="python3:9601",comm="python3",tgid="7571"} 0
+ebpf_process_window_bytes{node="python3:9600",comm="python3",tgid="7574",direction="sent"} 9672
+ebpf_process_window_bytes{node="python3:9600",comm="python3",tgid="7574",direction="recv"} 8600
+ebpf_process_window_bytes{node="python3:9601",comm="python3",tgid="7571",direction="sent"} 4875
+ebpf_process_window_bytes{node="python3:9601",comm="python3",tgid="7571",direction="recv"} 3625
+198964 4.0

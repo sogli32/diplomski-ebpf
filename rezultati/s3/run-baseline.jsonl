@@ -1,0 +1,15 @@
+{"ts": 1786037179.1700807, "kind": "run_start", "scenario": "baseline", "duration": 120.0, "rate": 2.0}
+{"ts": 1786037179.1702325, "kind": "phase", "scenario": "baseline", "phase": "baseline", "rate": 2.0, "url": "http://127.0.0.1:9600/work", "t_rel": 0.0}
+{"ts": 1786037179.1711993, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 0.0}
+{"ts": 1786037189.1770706, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 10.0}
+{"ts": 1786037199.1827133, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 20.0}
+{"ts": 1786037209.1845334, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 30.0}
+{"ts": 1786037219.1855266, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 40.0}
+{"ts": 1786037229.1867259, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 50.0}
+{"ts": 1786037239.1883836, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 60.0}
+{"ts": 1786037249.1893485, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 70.0}
+{"ts": 1786037259.19068, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 80.0}
+{"ts": 1786037269.1909935, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 90.0}
+{"ts": 1786037279.1922183, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 100.0}
+{"ts": 1786037289.1953886, "kind": "rate", "scenario": "baseline", "rate": 2.0, "t_rel": 110.0}
+{"ts": 1786037299.1738355, "kind": "run_end", "scenario": "baseline", "ok": 240, "fail": 0, "achieved_rate": 2.0, "p50": 31.15, "p95": 58.82, "p99": 73.45}

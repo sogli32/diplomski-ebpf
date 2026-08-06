@@ -1,0 +1,17 @@
+{"ts": 1786035492.5162466, "kind": "run_start", "scenario": "burst", "duration": 120.0, "rate": 2.0}
+{"ts": 1786035492.516377, "kind": "phase", "scenario": "burst", "phase": "baseline", "rate": 2.0, "url": "http://127.0.0.1:9600/work", "t_rel": 0.0}
+{"ts": 1786035492.5174382, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 0.0}
+{"ts": 1786035502.5240538, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 10.0}
+{"ts": 1786035512.5284295, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 20.0}
+{"ts": 1786035522.5291414, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 30.0}
+{"ts": 1786035532.5310714, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 40.0}
+{"ts": 1786035542.5318522, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 50.0}
+{"ts": 1786035552.518572, "kind": "phase", "scenario": "burst", "phase": "burst", "rate": 50.0, "url": "http://127.0.0.1:9600/work", "t_rel": 60.0}
+{"ts": 1786035552.5350707, "kind": "rate", "scenario": "burst", "rate": 50.0, "t_rel": 60.0}
+{"ts": 1786035562.51836, "kind": "phase", "scenario": "burst", "phase": "baseline", "rate": 2.0, "url": "http://127.0.0.1:9600/work", "t_rel": 70.0}
+{"ts": 1786035562.5386539, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 70.0}
+{"ts": 1786035572.5354025, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 80.0}
+{"ts": 1786035582.5424023, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 90.0}
+{"ts": 1786035592.545938, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 100.0}
+{"ts": 1786035602.5470126, "kind": "rate", "scenario": "burst", "rate": 2.0, "t_rel": 110.0}
+{"ts": 1786035612.5196831, "kind": "run_end", "scenario": "burst", "ok": 711, "fail": 0, "achieved_rate": 5.92, "p50": 30.27, "p95": 30.83, "p99": 72.53}

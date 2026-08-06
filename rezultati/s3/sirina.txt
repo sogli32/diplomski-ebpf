@@ -1,0 +1,8 @@
+scenario baseline, bez zadatog opsega posmatranja, 26 prozora
+
+cvorova sa bar jednim aktivnim alarmom : 0
+  posmatrana aplikacija                : 0
+  nepovezani procesi                   : 0
+
+
+Svi su tehnicki tacni - zato se detekcija ogranicava na EBPF_OBSERVED_PORTS.

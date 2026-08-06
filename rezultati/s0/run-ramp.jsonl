@@ -1,0 +1,15 @@
+{"ts": 1785790697.4089925, "kind": "run_start", "scenario": "ramp", "duration": 120.0, "rate": 2.0}
+{"ts": 1785790697.4090679, "kind": "phase", "scenario": "ramp", "phase": "ramp", "rate": 2.0000044167999933, "url": "http://127.0.0.1:9600/work", "t_rel": 0.0}
+{"ts": 1785790697.4095962, "kind": "rate", "scenario": "ramp", "rate": 2.0, "t_rel": 0.0}
+{"ts": 1785790707.4195771, "kind": "rate", "scenario": "ramp", "rate": 2.67, "t_rel": 10.0}
+{"ts": 1785790717.421113, "kind": "rate", "scenario": "ramp", "rate": 3.33, "t_rel": 20.0}
+{"ts": 1785790727.4236035, "kind": "rate", "scenario": "ramp", "rate": 4.0, "t_rel": 30.0}
+{"ts": 1785790737.4281151, "kind": "rate", "scenario": "ramp", "rate": 4.67, "t_rel": 40.0}
+{"ts": 1785790747.4333727, "kind": "rate", "scenario": "ramp", "rate": 5.33, "t_rel": 50.0}
+{"ts": 1785790757.4368706, "kind": "rate", "scenario": "ramp", "rate": 6.0, "t_rel": 60.0}
+{"ts": 1785790767.4414127, "kind": "rate", "scenario": "ramp", "rate": 6.67, "t_rel": 70.0}
+{"ts": 1785790777.4412541, "kind": "rate", "scenario": "ramp", "rate": 7.34, "t_rel": 80.0}
+{"ts": 1785790787.4460852, "kind": "rate", "scenario": "ramp", "rate": 8.0, "t_rel": 90.0}
+{"ts": 1785790797.4475377, "kind": "rate", "scenario": "ramp", "rate": 8.67, "t_rel": 100.0}
+{"ts": 1785790807.4516098, "kind": "rate", "scenario": "ramp", "rate": 9.34, "t_rel": 110.0}
+{"ts": 1785790817.409943, "kind": "run_end", "scenario": "ramp", "ok": 718, "fail": 0, "achieved_rate": 5.98, "p50": 30.07, "p95": 30.67, "p99": 60.31}

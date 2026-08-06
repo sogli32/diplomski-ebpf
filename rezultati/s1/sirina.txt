@@ -1,0 +1,9 @@
+scenario baseline, bez zadatog opsega posmatranja, 26 prozora
+
+cvorova sa bar jednim aktivnim alarmom : 1
+  posmatrana aplikacija                : 0
+  nepovezani procesi                   : 1
+
+  Chrome_ChildIOT/9335         new_peerx2
+
+Svi su tehnicki tacni - zato se detekcija ogranicava na EBPF_OBSERVED_PORTS.
