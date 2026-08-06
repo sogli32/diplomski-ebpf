@@ -24,5 +24,6 @@ out/*.png
 *.jsonl
 
 # Serija merenja je isporuka rada, ne privremeni fajlovi.
-!rezultati/*.jsonl
-!rezultati/*.dot
+# Dvostruka zvezdica hvata i serije u poddirektorijumima (rezultati/s1, s2, s3).
+!rezultati/**/*.jsonl
+!rezultati/**/*.dot

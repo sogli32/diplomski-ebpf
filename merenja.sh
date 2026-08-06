@@ -10,7 +10,10 @@
 
 set -u
 
-REZ=rezultati
+# ALATI su skripte za obradu, REZ je izlaz. Razdvojeni su da bi vise serija
+# moglo da ide jedna pored druge:  REZ=rezultati/s1 ./merenja.sh
+ALATI=rezultati
+REZ=${REZ:-rezultati}
 PORT=9500
 OPSEG="9600,9601,9602"
 TRAJANJE=${TRAJANJE:-120}
@@ -38,6 +41,19 @@ agent_pid() {
 
 port_slusa() {
     ss -ltn 2>/dev/null | grep -q ":$PORT "
+}
+
+servis_pid() {
+    sudo ss -ltnpH "sport = :$1" 2>/dev/null | grep -oP 'pid=\K[0-9]+' | head -1
+}
+
+track_args() {
+    local out="" pid
+    pid=$(agent_pid);       [ -n "$pid" ] && out="$out --track agent:$pid"
+    pid=$(servis_pid 9600); [ -n "$pid" ] && out="$out --track backend:$pid"
+    pid=$(servis_pid 9601); [ -n "$pid" ] && out="$out --track storage:$pid"
+    pid=$(servis_pid 9602); [ -n "$pid" ] && out="$out --track storage-alt:$pid"
+    echo "$out"
 }
 
 zaustavi_agenta() {
@@ -136,10 +152,33 @@ scenario() {
     zaustavi_agenta || exit 1
     pokreni_agenta "$naziv" || exit 1
     uhvati_graf "$naziv"
+    python3 cpu_sampler.py --duration "$TRAJANJE" --interval 5 \
+        --label "$naziv" --out "$REZ/cpu-$naziv.jsonl" $(track_args) &
+    local sampler=$!
     python3 demo/load_gen.py --scenario "$naziv" --duration "$TRAJANJE" \
         --rate "$STOPA" "$@" --events "$REZ/run-$naziv.jsonl" 2>/dev/null
+    wait $sampler
     sleep 7                       # da se poslednji prozor zatvori
     snimi "$naziv"
+}
+
+scenario_bez_agenta() {
+    local naziv=$1; shift
+    treba "$naziv" || return 0
+    echo
+    echo "=== $naziv, bez instrumentacije ==="
+    if ! ./demo/start.sh check > /dev/null 2>&1; then
+        echo "  lanac nije ispravan, prekidam"
+        exit 1
+    fi
+    zaustavi_agenta || exit 1
+    python3 cpu_sampler.py --duration "$TRAJANJE" --interval 5 \
+        --label "$naziv-noagent" --out "$REZ/cpu-$naziv-noagent.jsonl" \
+        $(track_args) &
+    local sampler=$!
+    python3 demo/load_gen.py --scenario "$naziv" --duration "$TRAJANJE" \
+        --rate "$STOPA" "$@" --events "$REZ/run-$naziv-noagent.jsonl" 2>/dev/null
+    wait $sampler
 }
 
 echo "serija merenja, $TRAJANJE s po scenariju"
@@ -149,21 +188,21 @@ echo
 echo "=== podizem demo okruzenje ==="
 ./demo/start.sh || exit 1
 
-scenario baseline
-scenario new-peer --warmup $((TRAJANJE / 2))
-scenario burst    --burst-start $((TRAJANJE / 2)) --burst-duration 10 --burst-rate 50
-scenario payload  --warmup $((TRAJANJE / 2)) --payload-size 100000
-scenario ramp     --ramp-to 10
+SCENARIJI=(
+    "baseline"
+    "new-peer --warmup $((TRAJANJE / 2))"
+    "burst --burst-start $((TRAJANJE / 2)) --burst-duration 10 --burst-rate 50"
+    "payload --warmup $((TRAJANJE / 2)) --payload-size 100000"
+    "ramp --ramp-to 10"
+)
 
-echo
-if treba baseline; then
-    echo "=== referentno merenje bez instrumentacije ==="
-    ./demo/start.sh check > /dev/null 2>&1 || { echo "  lanac nije ispravan"; exit 1; }
-    zaustavi_agenta || exit 1
-    python3 demo/load_gen.py --scenario baseline --duration "$TRAJANJE" --rate "$STOPA" \
-        --events "$REZ/run-baseline-noagent.jsonl" 2>/dev/null
-    echo "  gotovo"
-fi
+for def in "${SCENARIJI[@]}"; do
+    scenario $def
+done
+
+for def in "${SCENARIJI[@]}"; do
+    scenario_bez_agenta $def
+done
 
 echo
 echo "=== slike grafa ==="
@@ -175,7 +214,7 @@ done
 echo
 echo "=== evaluacija 7.3 ==="
 pokreni_agenta > /dev/null 2>&1 || true
-python3 "$REZ/evaluacija.py" \
+python3 "$ALATI/evaluacija.py" \
     "$REZ/run-baseline.jsonl" "$REZ/run-new-peer.jsonl" "$REZ/run-burst.jsonl" \
     "$REZ/run-payload.jsonl" "$REZ/run-ramp.jsonl" | tee "$REZ/evaluacija-7.3.txt"
 
@@ -184,15 +223,19 @@ gzip -f "$REZ"/windows-*.jsonl 2>/dev/null || true
 
 echo
 echo "=== osetljivost na prag (9.3) ==="
-python3 "$REZ/replay.py" sweep | tee "$REZ/pragovi-9.3.txt"
+python3 "$ALATI/replay.py" --results-dir "$REZ" sweep | tee "$REZ/pragovi-9.3.txt"
 
 echo
 echo "=== adaptacija pragova (8) ==="
-python3 "$REZ/replay.py" zastita | tee "$REZ/zastita-8.txt"
+python3 "$ALATI/replay.py" --results-dir "$REZ" zastita | tee "$REZ/zastita-8.txt"
 
 echo
 echo "=== sirina bez zadatog opsega ==="
-python3 "$REZ/replay.py" sirina | tee "$REZ/sirina.txt"
+python3 "$ALATI/replay.py" --results-dir "$REZ" sirina | tee "$REZ/sirina.txt"
+
+echo
+echo "=== overhead (7.2) ==="
+python3 "$ALATI/overhead.py" --results-dir "$REZ" | tee "$REZ/overhead-7.2.txt"
 
 echo
 echo "rezultati su u $REZ/"
