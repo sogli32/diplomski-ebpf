@@ -6,6 +6,7 @@ from collections import Counter,deque
 from events import DIR_OUT,EV_EXEC,EV_CONNECT,EV_ACCEPT, EV_CLOSE,EV_NAMES
 
 PROCESS_TTL_S=60.0
+LISTENER_TTL_S=1800.0
 EDG_TTL_S=300.0
 RECENT_EVENT=200
 
@@ -209,7 +210,7 @@ class CommunicationModel:
                 proc._win_new_peers = 0
                 proc._win_new_peer_labels = []
             stale=[ident for ident,p in self.processes.items()
-                if not p.listen_ports and now-p.last_seen>PROCESS_TTL_S]
+                if now-p.last_seen>(LISTENER_TTL_S if p.listen_ports else PROCESS_TTL_S)]
             for ident in stale:
                 proc=self.processes.pop(ident)
                 if self._tgid_to_identity.get(proc.tgid)==ident:
