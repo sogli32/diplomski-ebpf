@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340" font-family="Helvetica, Arial, sans-serif">
+<rect width="720" height="340" fill="#FFFFFF"/>
+<line x1="62" y1="267.4" x2="702" y2="267.4" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="270.9" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.00</text>
+<line x1="62" y1="214.2" x2="702" y2="214.2" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="217.7" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.20</text>
+<line x1="62" y1="161.0" x2="702" y2="161.0" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="164.5" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.40</text>
+<line x1="62" y1="107.8" x2="702" y2="107.8" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="111.3" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.60</text>
+<line x1="62" y1="54.6" x2="702" y2="54.6" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="58.1" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.80</text>
+<line x1="62" y1="294" x2="702" y2="294" stroke="#5F5E5A" stroke-width="1"/>
+<text x="382.0" y="330.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal"></text>
+<text x="14" y="161.0" font-size="11" text-anchor="middle" fill="#5F5E5A" transform="rotate(-90 14 161.0)">разлика медијане латенције [ms]</text>
+<line x1="62" y1="267.4" x2="702" y2="267.4" stroke="#5F5E5A" stroke-width="1.2"/>
+<circle cx="105.5" cy="94.5" r="4.0" fill="#0F6E56"/>
+<circle cx="233.5" cy="105.1" r="4.0" fill="#0F6E56"/>
+<circle cx="361.5" cy="118.4" r="4.0" fill="#0F6E56"/>
+<circle cx="489.5" cy="246.1" r="4.0" fill="#0F6E56"/>
+<circle cx="617.5" cy="121.1" r="4.0" fill="#0F6E56"/>
+<circle cx="126.0" cy="75.9" r="4.0" fill="#0F6E56"/>
+<circle cx="254.0" cy="75.9" r="4.0" fill="#0F6E56"/>
+<circle cx="382.0" cy="126.4" r="4.0" fill="#0F6E56"/>
+<circle cx="510.0" cy="214.2" r="4.0" fill="#0F6E56"/>
+<circle cx="638.0" cy="126.4" r="4.0" fill="#0F6E56"/>
+<circle cx="146.5" cy="86.5" r="4.0" fill="#0F6E56"/>
+<circle cx="274.5" cy="97.2" r="4.0" fill="#0F6E56"/>
+<circle cx="402.5" cy="110.5" r="4.0" fill="#0F6E56"/>
+<circle cx="530.5" cy="238.1" r="4.0" fill="#0F6E56"/>
+<circle cx="658.5" cy="123.8" r="4.0" fill="#0F6E56"/>
+<text x="126.0" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">baseline</text>
+<text x="254.0" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">new-peer</text>
+<text x="382.0" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">burst</text>
+<text x="510.0" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">payload</text>
+<text x="638.0" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">ramp</text>
+<text x="698.0" y="16.0" font-size="11" text-anchor="end" fill="#0F6E56" font-weight="bold">свих 15 парова изнад нуле</text>
+</svg>

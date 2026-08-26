@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340" font-family="Helvetica, Arial, sans-serif">
+<rect width="720" height="340" fill="#FFFFFF"/>
+<line x1="62" y1="294.0" x2="702" y2="294.0" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="297.5" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.00</text>
+<line x1="62" y1="232.9" x2="702" y2="232.9" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="236.4" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.25</text>
+<line x1="62" y1="171.7" x2="702" y2="171.7" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="175.2" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.50</text>
+<line x1="62" y1="110.6" x2="702" y2="110.6" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="114.1" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">0.75</text>
+<line x1="62" y1="49.4" x2="702" y2="49.4" stroke="#DEDCD4" stroke-width="1"/>
+<text x="54.0" y="52.9" font-size="11" text-anchor="end" fill="#5F5E5A" font-weight="normal">1.00</text>
+<text x="62.0" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">0</text>
+<text x="195.2" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">25</text>
+<text x="328.4" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">50</text>
+<text x="461.7" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">75</text>
+<text x="594.9" y="310.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">100</text>
+<line x1="62" y1="294" x2="702" y2="294" stroke="#5F5E5A" stroke-width="1"/>
+<text x="382.0" y="330.0" font-size="11" text-anchor="middle" fill="#5F5E5A" font-weight="normal">време од почетка сценарија [s]</text>
+<text x="14" y="161.0" font-size="11" text-anchor="middle" fill="#5F5E5A" transform="rotate(-90 14 161.0)">заузеће процесора [%]</text>
+<polyline points="88.6,135.0 115.3,154.6 141.9,166.8 168.6,166.8 195.2,166.8 221.9,154.6 248.5,130.1 275.2,176.6 301.8,176.6 329.0,179.0 355.6,164.4 382.3,176.6 408.9,166.8 435.6,159.5 462.2,179.0 488.8,179.0 515.5,171.7 542.1,176.6 568.8,159.5 595.4,171.7 622.1,171.7 648.7,130.1 675.4,179.0 702.0,147.2" fill="none" stroke="#888780" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="88.6,110.6 115.3,117.9 141.9,115.4 168.6,115.4 195.2,115.4 221.9,127.7 248.5,103.2 275.2,130.1 301.8,86.1 329.0,127.7 355.6,100.8 382.3,135.0 408.9,81.2 435.6,122.8 462.2,105.7 488.8,122.8 515.5,110.6 542.1,135.0 568.8,98.3 595.4,130.1 622.1,100.8 648.7,103.2 675.4,110.6 702.0,115.4" fill="none" stroke="#0F6E56" stroke-width="2.0" stroke-linejoin="round"/>
+<circle cx="88.6" cy="110.6" r="2.2" fill="#0F6E56"/>
+<circle cx="115.3" cy="117.9" r="2.2" fill="#0F6E56"/>
+<circle cx="141.9" cy="115.4" r="2.2" fill="#0F6E56"/>
+<circle cx="168.6" cy="115.4" r="2.2" fill="#0F6E56"/>
+<circle cx="195.2" cy="115.4" r="2.2" fill="#0F6E56"/>
+<circle cx="221.9" cy="127.7" r="2.2" fill="#0F6E56"/>
+<circle cx="248.5" cy="103.2" r="2.2" fill="#0F6E56"/>
+<circle cx="275.2" cy="130.1" r="2.2" fill="#0F6E56"/>
+<circle cx="301.8" cy="86.1" r="2.2" fill="#0F6E56"/>
+<circle cx="329.0" cy="127.7" r="2.2" fill="#0F6E56"/>
+<circle cx="355.6" cy="100.8" r="2.2" fill="#0F6E56"/>
+<circle cx="382.3" cy="135.0" r="2.2" fill="#0F6E56"/>
+<circle cx="408.9" cy="81.2" r="2.2" fill="#0F6E56"/>
+<circle cx="435.6" cy="122.8" r="2.2" fill="#0F6E56"/>
+<circle cx="462.2" cy="105.7" r="2.2" fill="#0F6E56"/>
+<circle cx="488.8" cy="122.8" r="2.2" fill="#0F6E56"/>
+<circle cx="515.5" cy="110.6" r="2.2" fill="#0F6E56"/>
+<circle cx="542.1" cy="135.0" r="2.2" fill="#0F6E56"/>
+<circle cx="568.8" cy="98.3" r="2.2" fill="#0F6E56"/>
+<circle cx="595.4" cy="130.1" r="2.2" fill="#0F6E56"/>
+<circle cx="622.1" cy="100.8" r="2.2" fill="#0F6E56"/>
+<circle cx="648.7" cy="103.2" r="2.2" fill="#0F6E56"/>
+<circle cx="675.4" cy="110.6" r="2.2" fill="#0F6E56"/>
+<circle cx="702.0" cy="115.4" r="2.2" fill="#0F6E56"/>
+<circle cx="88.6" cy="135.0" r="2.2" fill="#888780"/>
+<circle cx="115.3" cy="154.6" r="2.2" fill="#888780"/>
+<circle cx="141.9" cy="166.8" r="2.2" fill="#888780"/>
+<circle cx="168.6" cy="166.8" r="2.2" fill="#888780"/>
+<circle cx="195.2" cy="166.8" r="2.2" fill="#888780"/>
+<circle cx="221.9" cy="154.6" r="2.2" fill="#888780"/>
+<circle cx="248.5" cy="130.1" r="2.2" fill="#888780"/>
+<circle cx="275.2" cy="176.6" r="2.2" fill="#888780"/>
+<circle cx="301.8" cy="176.6" r="2.2" fill="#888780"/>
+<circle cx="329.0" cy="179.0" r="2.2" fill="#888780"/>
+<circle cx="355.6" cy="164.4" r="2.2" fill="#888780"/>
+<circle cx="382.3" cy="176.6" r="2.2" fill="#888780"/>
+<circle cx="408.9" cy="166.8" r="2.2" fill="#888780"/>
+<circle cx="435.6" cy="159.5" r="2.2" fill="#888780"/>
+<circle cx="462.2" cy="179.0" r="2.2" fill="#888780"/>
+<circle cx="488.8" cy="179.0" r="2.2" fill="#888780"/>
+<circle cx="515.5" cy="171.7" r="2.2" fill="#888780"/>
+<circle cx="542.1" cy="176.6" r="2.2" fill="#888780"/>
+<circle cx="568.8" cy="159.5" r="2.2" fill="#888780"/>
+<circle cx="595.4" cy="171.7" r="2.2" fill="#888780"/>
+<circle cx="622.1" cy="171.7" r="2.2" fill="#888780"/>
+<circle cx="648.7" cy="130.1" r="2.2" fill="#888780"/>
+<circle cx="675.4" cy="179.0" r="2.2" fill="#888780"/>
+<circle cx="702.0" cy="147.2" r="2.2" fill="#888780"/>
+<rect x="68" y="10" width="18" height="3" fill="#0F6E56"/>
+<text x="92.0" y="16.0" font-size="11" text-anchor="start" fill="#2C2C2A" font-weight="normal">са инструментацијом</text>
+<rect x="231.0" y="10" width="18" height="3" fill="#888780"/>
+<text x="255.0" y="16.0" font-size="11" text-anchor="start" fill="#2C2C2A" font-weight="normal">без инструментације</text>
+</svg>
