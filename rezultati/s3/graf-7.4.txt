@@ -1,0 +1,39 @@
+kvalitet komunikacione slike, rezultati/s3, 5 scenarija
+
+Rekonstrukcija topologije, u odnosu na poznat lanac
+scenario      cvorovi TP/FP/FN    grane TP/FP/FN      ulaz     izlaz   nesklad
+baseline             3 / 0 / 0         2 / 0 / 0       240       240        +0
+new-peer             4 / 0 / 0         3 / 0 / 0       126       126        +0
+burst                3 / 0 / 0         2 / 0 / 0       249       249        +0
+payload              3 / 0 / 0         2 / 0 / 0       126       126        +0
+ramp                 3 / 0 / 0         2 / 0 / 0       718       718        +0
+
+Ulaz je tezina grane klijent -> backend, izlaz zbir grana koje
+izlaze iz backend-a. Backend po zahtevu otvara tacno jednu konekciju
+ka storage-u, pa je nesklad razlicit od nule greska rekonstrukcije.
+
+Vernost tezine grane, klijent -> backend
+scenario        tezina  ground truth  odstupanje       trenutak snimanja
+baseline           240           240      +0.0 %            kraj prolaza
+new-peer           126        63.0 s           -      +3.0 s od prelaska
+burst              249        62.6 s           -      +2.6 s od prelaska
+payload            126        63.0 s           -      +3.0 s od prelaska
+ramp               718           718      +0.0 %            kraj prolaza
+
+U scenarijima sa anomalijom merenja.sh hvata graf u trenutku prvog
+aktivnog alarma, pa se tezina prevodi u vreme preko poznatog rasporeda
+stopa. Ta kolona je zato merenje kasnjenja detekcije, ne greske.
+Za burst se uzima zadata stopa; postignuta je oko 2 % niza, pa je
+njegov trenutak snimanja donja granica.
+
+Izdvajanje anomalije u slici
+scenario                    nova grana             obojena grana        oznacen cvor      udeo
+baseline                             -                         -                   -         -
+new-peer        backend -> storage-alt    backend -> storage-alt             backend     2.4 %
+burst                                -                         -    backend, storage         -
+payload                              -                         -    backend, storage         -
+ramp                                 -                         -                   -         -
+
+Anomalija koja je promena topologije (new-peer) vidi se kao nova grana
+i jedina je obojena; anomalije intenziteta i obrasca ne menjaju
+topologiju, pa se u slici vide kao oznacen cvor.

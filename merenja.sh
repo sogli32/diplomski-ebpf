@@ -212,6 +212,10 @@ for f in "$REZ"/graf-*.dot; do
 done
 
 echo
+echo "=== kvalitet komunikacione slike (7.4) ==="
+python3 "$ALATI/graf_kvalitet.py" --results-dir "$REZ" | tee "$REZ/graf-7.4.txt"
+
+echo
 echo "=== evaluacija 7.3 ==="
 pokreni_agenta > /dev/null 2>&1 || true
 python3 "$ALATI/evaluacija.py" \
