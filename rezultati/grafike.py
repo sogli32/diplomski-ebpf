@@ -4,8 +4,13 @@ import argparse
 import gzip
 import json
 import os
+import sys
 
 RESULTS_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(RESULTS_DIR))
+
+from detection import INTENSITY_K, ST_ACTIVE, TYPE_INTENSITY, AnomalyDetector, median
+from replay import SCOPE_PORTS, windows
 SERIES = ["s1", "s2", "s3"]
 SCENARIOS = ["baseline", "new-peer", "burst", "payload", "ramp"]
 
@@ -125,7 +130,7 @@ class Chart:
         print("  " + path)
 
 
-def grafik_cpu(results_dir, out):
+def chart_cpu(results_dir, out):
     a = [r for r in load(os.path.join(results_dir, "cpu-baseline.jsonl"))
          if r.get("kind") == "sample"]
     b = [r for r in load(os.path.join(results_dir, "cpu-baseline-noagent.jsonl"))
@@ -147,7 +152,7 @@ def grafik_cpu(results_dir, out):
     c.save(out)
 
 
-def grafik_p50(results_dir, out):
+def chart_p50(results_dir, out):
     """Uparena razlika P50; ide preko svih serija, results_dir se ignorise."""
     base = os.path.dirname(os.path.abspath(results_dir))
     pairs = []
@@ -178,32 +183,25 @@ def grafik_p50(results_dir, out):
     c.save(out)
 
 
-def grafik_prozori(results_dir, out, scen="burst", node="python3:9600",
-                   ref_windows=8, k=3.0, warmup=3):
-    recs = [r for r in load(trace_path(results_dir, scen)) if r["node"] == node]
-    if not recs:
+def chart_windows(results_dir, out, scen="burst", node="python3:9600"):
+    path = trace_path(results_dir, scen)
+    if not os.path.exists(path):
         return
-    recs.sort(key=lambda r: r["end"])
-    n = [sum(r["events"].values()) for r in recs]
-
-    # Referenca i alarm se racunaju istom logikom kao u detection.py.
-    ref, alarm_at, ref_line = [], None, []
-    hist = []
-    for i, v in enumerate(n):
-        base = 0.0
-        if hist:
-            s = sorted(hist)
-            m = len(s)
-            base = s[m // 2] if m % 2 else (s[m // 2 - 1] + s[m // 2]) / 2.0
-        ref_line.append(base)
-        fired = (i >= warmup and len(hist) >= 3 and v >= 20 and base >= 10
-                 and v > k * base)
-        if fired and alarm_at is None:
+    det = AnomalyDetector(observed_ports=SCOPE_PORTS)
+    n, ref, alarm_at = [], [], None
+    for i, (end, snap) in enumerate(windows(path)):
+        state = det._state.get(node)
+        ref.append(median(state.ref_events) if state else 0.0)
+        det.evaluate(snap, end)
+        proc = next((p for p in snap.processes if p.node_id == node), None)
+        n.append(proc.window_history[-1].total_events if proc else 0)
+        if alarm_at is None and any(
+                al.type == TYPE_INTENSITY and al.node == node
+                and al.status == ST_ACTIVE for al in det.stats()["all"]):
             alarm_at = i
-        if v > 0 and not fired:
-            hist.append(v)
-            del hist[:-ref_windows]
-        ref.append(base)
+    if not n:
+        return
+    k = INTENSITY_K
 
     hi = max(n)
     c = Chart(-0.5, len(n) - 0.5, 0, hi * 1.2,
@@ -236,9 +234,9 @@ def main():
     args = ap.parse_args()
     d = os.path.abspath(args.results_dir)
     print(f"grafike iz {d}")
-    grafik_cpu(d, os.path.join(d, "grafik-cpu.svg"))
-    grafik_p50(d, os.path.join(d, "grafik-p50.svg"))
-    grafik_prozori(d, os.path.join(d, "grafik-prozori.svg"))
+    chart_cpu(d, os.path.join(d, "grafik-cpu.svg"))
+    chart_p50(d, os.path.join(d, "grafik-p50.svg"))
+    chart_windows(d, os.path.join(d, "grafik-prozori.svg"))
 
 
 if __name__ == "__main__":

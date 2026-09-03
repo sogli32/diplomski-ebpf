@@ -237,6 +237,49 @@ python3 rezultati/replay.py --results-dir $R sirina     # alarmi bez zadatog ops
 
 ---
 
+
+
+## Ograničenja
+
+**Instrumentacija**
+
+- Podržan je samo **IPv4**; `AF_INET6` konekcije se ne prate.
+- Prate se **procesi, ne niti**.
+- Atribucija primljenih bajtova u `tcp_cleanup_rbuf` oslanja se na tekući
+  kontekst, koji ume da bude softirq — tada bajtovi mogu biti pripisani
+  pogrešnom procesu. Isto ograničenje ima i `tcptop`.
+- Servis pokrenut **pre** agenta ulazi u model tek na prvu konekciju; servis
+  koji miruje ostaje nevidljiv.
+- `openat` tracepoint je system-wide i pri velikom opterećenju je glavni izvor
+  pritiska na perf buffer.
+- U okruženjima sa prevođenjem adresa, adresa koju posmatrač vidi ne mora
+  odgovarati stvarnom odredištu iz ugla aplikacije.
+
+**Model i detekcija**
+
+- Rezolucija detekcije jednaka je širini prozora — **5 s**.
+- Imenilac `PATTERN` heuristike obuhvata sve tipove događaja, a brojilac samo
+  mrežne bajtove. U izvedenim merenjima udeo nemrežnih događaja bio je nula, pa
+  na rezultate nije uticao; smer moguće greške je razblaživanje odnosa, što može
+  prikriti odstupanje ali ne može proizvesti lažno pozitivan nalaz.
+- Relativan prag ne radi za procese sa referencom ispod `MIN_BASE`.
+- Grane nemaju semantiku pojedinačnog toka — konekcije ka istom `(IP, port)`
+  se agregiraju.
+- Slušaoci se drže u modelu 1800 s, pa ugašen servis ostaje vidljiv do pola sata.
+- Čvor koji ne sluša nosi `comm`, a to je ime **niti**, ne procesa.
+- Bez zadatog opsega posmatranja, broj prijavljenih odstupanja zavisi od toga
+  šta se još vrti na mašini, a ne od posmatrane aplikacije.
+
+
+**Implementacija**
+
+- BCC drži clang i LLVM u memoriji, što je najveći deo od ~193 MB RSS-a.
+  Sa `libbpf` i CO-RE bilo bi red veličine manje.
+- Nema automatizovanih testova; provera je rađena merenjem
+  (`provera.py`, `demo/start.sh check`, 15 uparenih prolazaka).
+
+---
+
 ## Struktura repozitorijuma
 
 | Fajl | Uloga |
